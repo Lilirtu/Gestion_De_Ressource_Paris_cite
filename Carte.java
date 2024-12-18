@@ -2,11 +2,14 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import java.awt.event.KeyEvent;
+
 
 public class Carte {
     private final int largeur;
     private final int hauteur;
     private Case[][] cases;
+    private Joueur joueur;
 
     public Carte(int l, int h) {
         largeur = l;
@@ -22,8 +25,13 @@ public class Carte {
         // Collecter toutes les cases dans une liste
         for (int i = 0; i < largeur; i++) {
             for (int j = 0; j < hauteur; j++) {
-                cases[i][j] = new Case(i, j);
-                casesDispo.add(cases[i][j]);
+                if(i==0 && j==0){
+                    cases[i][j] = new Case(i,j);
+                    joueur = new Joueur(cases[i][j]);
+                    cases[i][j].estOcupeeParJoeur = true;
+                }
+                else{cases[i][j] = new Case(i, j);
+                    casesDispo.add(cases[i][j]);}
             }
         }
 
@@ -59,6 +67,31 @@ public class Carte {
         }
     }
 
+
+   //Verifier la position est dans la carte
+   public boolean inCarte(int x, int y){
+    return x>=0 && x < cases.length && y>=0  && y<cases[0].length;
+   }
+
+   //Pour verifier si le joueur peut ce deplacer en haut
+   public boolean canMove(int x, int y){
+    int newXJoueur = joueur.getPositionX()+x;
+    int newYJoueur = joueur.getPositionY()+y;
+    return inCarte(newXJoueur,newYJoueur) && cases[newXJoueur][newYJoueur].estOccupee != true;
+   }
+
+   public void changePositionJoueur(int x, int y){
+    int oldX = joueur.getPositionX();
+    int oldY = joueur.getPositionY();
+    cases[oldX][oldY].estOcupeeParJoeur = false;
+
+    int newX = oldX + x;
+    int newY = oldY + y;
+    joueur.setPositionX(newX);
+    joueur.setPositionY(newY);
+    cases[newX][newY].estOcupeeParJoeur = true;
+   }
+   
     /* 
     // Methode pour générer la carte (pour l'instant vide)
     private void genererCarte() {

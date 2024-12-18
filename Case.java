@@ -4,12 +4,14 @@ public class Case {
     int x;
     int y;
     boolean estOccupee;
+    boolean estOcupeeParJoeur;
     Ressource ressource;
 
     public Case(int x, int y) {
         this.x = x;
         this.y = y;
         this.estOccupee = false;
+        this.estOcupeeParJoeur = false;
         this.ressource = null;
 
         // Initialiser potentiellement une ressource
@@ -48,6 +50,8 @@ public class Case {
     public int getY() {return y;}
 
     public boolean estOccupee() {return estOccupee;}
+
+    public boolean estOcupeeParJoeur(){return estOcupeeParJoeur;}
 
     public Ressource getRessource() {return this.ressource;}
 

@@ -18,11 +18,23 @@ public class Affichage extends JFrame {
 
         // Création de la grille
         creerGrille();
-        
+
+        //A revoir 
+        addKeyListener(new KeyAdapter(){
+            @Override
+            public void keyPressed(java.awt.event.KeyEvent e){
+                deplacerJoueur(e);
+            }
+        });
         // Dimensionnement et positionnement
         pack();
         setLocationRelativeTo(null);
+
+        setFocusable(true);
+        requestFocusInWindow();
     }
+
+
 
     // Affichage des images superposées
     class CasePanel extends JPanel {
@@ -63,6 +75,9 @@ public class Affichage extends JFrame {
     }
 
     private void creerGrille() {
+        if(grilleCarte != null){
+            remove(grilleCarte);
+        }
         // Création du panneau de grille
         grilleCarte = new JPanel(new GridLayout(carte.getHauteur(), carte.getLargeur()));
 
@@ -72,7 +87,16 @@ public class Affichage extends JFrame {
                 Case caseActuelle = carte.getCase(j, i);
 
                 String cheminImageFond = "ressources/Images/herbe.jpg";
-                String cheminImageRessource = caseActuelle.estOccupee() ? "ressources/Images/" + caseActuelle.getRessource().getNom() + ".png" : null;
+                String cheminImageRessource = "";
+                if(caseActuelle.estOcupeeParJoeur){
+                    cheminImageRessource = "ressources/Images/avatar.jpg";
+                }
+                else if(caseActuelle.estOccupee){
+                    cheminImageRessource = "ressources/Images/" + caseActuelle.getRessource().getNom() + ".png";
+                }
+                else{
+                    cheminImageRessource = null;
+                }
 
                 // Créer un CasePanel
                 CasePanel casePanel = new CasePanel(cheminImageFond, cheminImageRessource);
@@ -92,7 +116,49 @@ public class Affichage extends JFrame {
 
         // Ajout de la grille à la fenêtre
         add(grilleCarte, BorderLayout.CENTER);
+        revalidate();
+        repaint();
     }
+
+    // Pour le changement de position 
+    public void deplacerJoueur(KeyEvent e){
+        boolean moved = false;
+        switch (e.getKeyCode()) {
+            case KeyEvent.VK_UP:
+                if(carte.canMove(0, -1)){
+                    carte.changePositionJoueur(0,-1);
+                    moved = true;
+                }
+                break;
+
+            case KeyEvent.VK_DOWN:
+                if(carte.canMove(0, 1)){
+                    carte.changePositionJoueur(0,1);
+                    moved = true;
+                }
+                break;  
+
+            case KeyEvent.VK_LEFT:
+                if(carte.canMove(-1, 0)){
+                    carte.changePositionJoueur(-1,0);
+                    moved = true;
+                }
+                break;
+
+            case KeyEvent.VK_RIGHT:
+                if(carte.canMove(1,0)){
+                    carte.changePositionJoueur(1, 0);
+                    moved = true;
+                }
+                break;      
+
+            default:
+                break;
+        }
+        if(moved){
+            creerGrille();
+        }
+   }
     
     // Méthode pour afficher les détails d'une case (pour les tests)
     private void afficherDetailsCase(Case caseSelectionnee) {
@@ -105,6 +171,11 @@ public class Affichage extends JFrame {
         if (caseSelectionnee.estOccupee()) {
             ressource = "contient " + caseSelectionnee.getRessource().getNom();
         }
+
+        if(caseSelectionnee.estOcupeeParJoeur()){
+            ressource = "contient vous";
+        }
+
 
         // Ajout des informations
         dialogueDetails.add(new JLabel("Position : (" + caseSelectionnee.getX() + ", " + caseSelectionnee.getY() + ") " + ressource));
