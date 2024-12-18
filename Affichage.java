@@ -88,7 +88,9 @@ public class Affichage extends JFrame {
             for (int j = 0; j < carte.getLargeur(); j++) {
                 Case caseActuelle = carte.getCase(j, i);
 
-                String cheminImageFond = "ressources/images/sol/herbe.jpg";
+                String sol = "herbe_full.jpg";
+                if (caseActuelle == carte.getCaseDepart()) {sol = "herbe_depart.jpg";}
+                String cheminImageFond = "ressources/images/sol/" + sol;
                 String cheminImageRessource = "";
                 if (caseActuelle.estOcupeeParJoeur) {
                     cheminImageRessource = "ressources/images/joueur/farmer.png";

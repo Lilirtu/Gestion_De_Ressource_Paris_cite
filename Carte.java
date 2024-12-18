@@ -8,6 +8,7 @@ public class Carte {
     private final int largeur;
     private final int hauteur;
     private Case[][] cases;
+    private Case caseDepart;
     private Joueur joueur;
     private List<Ressource> ListeDesRessource;
 
@@ -16,6 +17,14 @@ public class Carte {
         hauteur = h;
         cases = new Case[largeur][hauteur];
         this.ListeDesRessource = ressourceList();
+
+        // Mettre la case de départ sur une case random de l'extrêmité gauche de la carte
+        int min = 0;
+        int max = h;
+        Random random = new Random();
+        int value = random.nextInt(max + min) + min;
+        caseDepart = new Case(0, value);
+
         genererCarte();
     }
 
@@ -36,9 +45,9 @@ public class Carte {
         // Collecter toutes les cases dans une liste
         for (int i = 0; i < largeur; i++) {
             for (int j = 0; j < hauteur; j++) {
-                if(i==0 && j==0){
-                    cases[i][j] = new Case(i,j);
-                    joueur = new Joueur(cases[i][j]);
+                if(i == caseDepart.getX() && j == caseDepart.getY()){ // Initialiser la case de départ et le joueur
+                    cases[i][j] = caseDepart;
+                    joueur = new Joueur(caseDepart);
                     cases[i][j].estOcupeeParJoeur = true;
                     cases[i][j].estOccupee = false;
                 }
@@ -101,8 +110,7 @@ public class Carte {
 
         int newX = oldX + x;
         int newY = oldY + y;
-        joueur.setPositionX(newX);
-        joueur.setPositionY(newY);
+        joueur.setCaseAct(new Case(newX, newY));
         cases[newX][newY].estOcupeeParJoeur = true;
     }
 
@@ -132,6 +140,8 @@ public class Carte {
     public int getLargeur() {
         return largeur;
     }
+
+    public Case getCaseDepart() {return caseDepart;}
 
     // Obtenir une case spécifique
     public Case getCase(int x, int y) {

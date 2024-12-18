@@ -1,25 +1,20 @@
 public class Joueur {
-    private int positionX;
-    private int positionY;
-    private Case caseInitial;
+    private Case caseActuelle;
     private InventaireCraft inventaireCraft;
 
-    public Joueur(Case caseInitial){
-        this.caseInitial = caseInitial;
-        this.positionX = caseInitial.getX();
-        this.positionY = caseInitial.getY();
+    public Joueur(Case caseDepart){
+        this.caseActuelle = caseDepart;
         this.inventaireCraft = new InventaireCraft();
     }
 
     //Getter 
-    public int getPositionX() {return this.positionX;}
-    public int getPositionY() {return this.positionY;}
+    public Case getCaseActuelle() {return caseActuelle;}
+    public int getPositionX() {return caseActuelle.getX();}
+    public int getPositionY() {return caseActuelle.getY();}
     public InventaireCraft getInventaireCraft(){ return this.inventaireCraft;}
-    public Case getCaseInitial() {return this.caseInitial;}
 
     //Setter 
-    public void setPositionX(int x){this.positionX = x;}
-    public void setPositionY(int y){this.positionY = y;}
+    public void setCaseAct(Case nvCase) {this.caseActuelle = nvCase;}
 
     
 }
