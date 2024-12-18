@@ -2,7 +2,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
-import java.awt.event.KeyEvent;
 
 
 public class Carte {
@@ -10,13 +9,25 @@ public class Carte {
     private final int hauteur;
     private Case[][] cases;
     private Joueur joueur;
+    private List<Ressource> ListeDesRessource;
 
     public Carte(int l, int h) {
         largeur = l;
         hauteur = h;
-
         cases = new Case[largeur][hauteur];
+        this.ListeDesRessource = ressourceList();
         genererCarte();
+    }
+
+    public List<Ressource> ressourceList(){
+        ListeDesRessource = new ArrayList<>();
+        ListeDesRessource.add(new Fruit("apple",10));
+        ListeDesRessource.add(new Fruit("cherry",20));
+        ListeDesRessource.add(new Fruit("strawberry",30));
+        ListeDesRessource.add(new Minerai("coal",30));
+        ListeDesRessource.add(new Minerai("diamond",40));
+        ListeDesRessource.add(new Minerai("iron",50));
+        return ListeDesRessource;
     }
 
     private void genererCarte() {
@@ -29,27 +40,21 @@ public class Carte {
                     cases[i][j] = new Case(i,j);
                     joueur = new Joueur(cases[i][j]);
                     cases[i][j].estOcupeeParJoeur = true;
+                    cases[i][j].estOccupee = false;
                 }
-                else{cases[i][j] = new Case(i, j);
-                    casesDispo.add(cases[i][j]);}
+                else{
+                    cases[i][j] = new Case(i, j);
+                    casesDispo.add(cases[i][j]);
+                }
             }
         }
-
-        
 
         // Mélanger les cases pour une répartition aléatoire
         Collections.shuffle(casesDispo);
 
         // Ressources obligatoires (au moins une de chaque sur la map)
-        List<Ressource> ressourcesObligatoires = new ArrayList<>();
-        ressourcesObligatoires.add(new Fruit("apple"));
-        ressourcesObligatoires.add(new Fruit("cherry"));
-        ressourcesObligatoires.add(new Fruit("strawberry"));
-        ressourcesObligatoires.add(new Minerai("coal"));
-        ressourcesObligatoires.add(new Minerai("diamond"));
-        ressourcesObligatoires.add(new Minerai("iron"));
 
-        for (Ressource ressource : ressourcesObligatoires) {
+        for (Ressource ressource : ListeDesRessource) {
             Case caseChoisie = casesDispo.remove(0); // Prendre une case aléatoire disponible
             caseChoisie.setRessource(ressource);
         }
@@ -91,17 +96,24 @@ public class Carte {
     joueur.setPositionY(newY);
     cases[newX][newY].estOcupeeParJoeur = true;
    }
-   
-    /* 
-    // Methode pour générer la carte (pour l'instant vide)
-    private void genererCarte() {
-        for (int i = 0; i < largeur; i++) {
-            for (int j = 0; j < hauteur; j++) {
-                cases[i][j] = new Case(i, j);
-            }
-        }
-    }
-    */
+
+   public boolean nextJoueur(int x, int y){
+    return cases[x][y].estOccupee && 
+        ((y-1 == joueur.getPositionY() && x == joueur.getPositionX() )|| (y+1 == joueur.getPositionY() && x == joueur.getPositionX())|| // en haut en bas
+         (x-1 == joueur.getPositionX() && y == joueur.getPositionY()) || (x+1 == joueur.getPositionX()) && y == joueur.getPositionY()); // a gauche a droite
+   }
+
+   public void ajoutRessource(Ressource res){
+    joueur.getInventaireCraft().addRessource(res);;
+   }
+
+   public int compteRessource(Ressource res){
+    return this.joueur.getInventaireCraft().compteRessource(res);
+   }
+
+   public boolean joueurOnCases(Case caseAct){
+    return caseAct.x == joueur.getPositionX() && caseAct.y == joueur.getPositionY();
+   }
 
     // Getters
     public int getHauteur() {
@@ -119,4 +131,6 @@ public class Carte {
         }
         return cases[x][y];
     }
+
+    public List<Ressource> getListeRessource(){return this.ListeDesRessource;}
 }
