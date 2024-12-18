@@ -1,9 +1,5 @@
 import java.awt.*;
 import java.awt.event.*;
-import java.util.Vector;
-import java.util.ArrayList;
-import java.util.List;
-
 import javax.swing.*;
 
 public class Affichage extends JFrame {
@@ -94,6 +90,8 @@ public class Affichage extends JFrame {
                 String cheminImageRessource = "";
                 if (caseActuelle.estOcupeeParJoeur) {
                     cheminImageRessource = "ressources/images/joueur/farmer.png";
+                } else if (caseActuelle.estMarche()) {
+                    cheminImageRessource = "ressources/images/batiments/marche.png";
                 } else if (caseActuelle.estOccupee) {
                     cheminImageRessource = "ressources/images/loot/" + caseActuelle.getRessource().getNom() + ".png";
                 } else {
@@ -173,8 +171,10 @@ public class Affichage extends JFrame {
         // Pour Inventaire du Joueur !!!!!!!!!!!!! revoir comment revenir a la ligne
         if (caseSelectionnee.estOcupeeParJoeur()) {
             afficherInventaireCraft();
-
         }
+
+        // Afficher ce que le marché a à vendre
+        else if (caseSelectionnee.estMarche() && carte.nextJoueur(caseSelectionnee.getX(), caseSelectionnee.getY())) {afficherMarche();}
 
         else {// Pour la ressource
             if (caseSelectionnee.estOccupee()) {
@@ -243,6 +243,32 @@ public class Affichage extends JFrame {
         dialogueDetails.setLocationRelativeTo(this);
         dialogueDetails.setVisible(true);
     }
+
+    public void afficherMarche() {
+        JDialog dialogueDetails = new JDialog(this, "Marché", true);
+        dialogueDetails.setLayout(new GridLayout(2, 1)); // Deux JPanels en dessous l'un de l'autre
+        dialogueDetails.setPreferredSize(new Dimension(500, 500)); // Dimension de la dialogue
+
+        // Premier JPanel qui contiendra les machines à vendre
+        JPanel panel2 = new JPanel(new GridLayout(0, 1)); // Contiendra plusieurs lignes d'images et de texte
+        JScrollPane scrollPane1 = new JScrollPane();
+
+        scrollPane1.setViewportView(panel2);
+        dialogueDetails.add(scrollPane1);
+
+        // Deuxième JPanel qui contiendra des potentielles recettes à vendre
+        JPanel panel3 = new JPanel(new GridLayout(0, 1)); // Contiendra plusieurs lignes d'images et de texte
+        JScrollPane scrollPane2 = new JScrollPane();
+
+        scrollPane2.setViewportView(panel3);
+        dialogueDetails.add(scrollPane2);
+
+        // Afficher le dialogue
+        dialogueDetails.pack();
+        dialogueDetails.setLocationRelativeTo(this);
+        dialogueDetails.setVisible(true);
+    }
+
 
     private JLabel prepareLabel(Ressource res) {
         ImageIcon Image1 = new ImageIcon("ressources/Images/" + res.getNom() + ".png");

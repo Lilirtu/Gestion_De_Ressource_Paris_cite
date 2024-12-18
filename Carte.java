@@ -8,7 +8,8 @@ public class Carte {
     private final int largeur;
     private final int hauteur;
     private Case[][] cases;
-    private Case caseDepart;
+    private final Case caseDepart;
+    private final Marche marche;
     private Joueur joueur;
     private List<Ressource> ListeDesRessource;
 
@@ -17,13 +18,16 @@ public class Carte {
         hauteur = h;
         cases = new Case[largeur][hauteur];
         this.ListeDesRessource = ressourceList();
+        marche = new Marche();
 
         // Mettre la case de départ sur une case random de l'extrêmité gauche de la carte
         int min = 0;
         int max = h;
         Random random = new Random();
-        int value = random.nextInt(max + min) + min;
-        caseDepart = new Case(0, value);
+        int valueDepart = random.nextInt(max + min) + min;
+        int valueMarche = random.nextInt(max + min) + min;
+        caseDepart = new Case(0, valueDepart); // Case de départ forcément sur la première colonne
+        marche.setCaseMarche(new Case(l-1, valueMarche)); // Le marché est forcément sur la dernière colonne
 
         genererCarte();
     }
@@ -49,6 +53,12 @@ public class Carte {
                     cases[i][j] = caseDepart;
                     joueur = new Joueur(caseDepart);
                     cases[i][j].estOcupeeParJoeur = true;
+                    cases[i][j].estOccupee = false;
+                    cases[i][j].estMarche = false;
+                } else if (i == marche.getCaseMarche().getX() && j == marche.getCaseMarche().getY()) {
+                    cases[i][j] = marche.getCaseMarche();
+                    cases[i][j].estMarche = true;
+                    cases[i][j].estOcupeeParJoeur = false;
                     cases[i][j].estOccupee = false;
                 }
                 else{
@@ -100,7 +110,7 @@ public class Carte {
     public boolean canMove(int x, int y){
         int newXJoueur = joueur.getPositionX()+x;
         int newYJoueur = joueur.getPositionY()+y;
-        return inCarte(newXJoueur,newYJoueur) && cases[newXJoueur][newYJoueur].estOccupee != true;
+        return inCarte(newXJoueur,newYJoueur) && cases[newXJoueur][newYJoueur].estOccupee != true && !cases[newXJoueur][newYJoueur].estMarche();
     }
 
     public void changePositionJoueur(int x, int y){
@@ -115,10 +125,11 @@ public class Carte {
     }
 
     public boolean nextJoueur(int x, int y){
-        return cases[x][y].estOccupee && 
+        return cases[x][y].estOccupee || cases[x][y].estMarche() && 
             ((y-1 == joueur.getPositionY() && x == joueur.getPositionX() )|| (y+1 == joueur.getPositionY() && x == joueur.getPositionX())|| // en haut en bas
                 (x-1 == joueur.getPositionX() && y == joueur.getPositionY()) || (x+1 == joueur.getPositionX()) && y == joueur.getPositionY()); // a gauche a droite
     }
+
 
     public void ajoutRessource(Ressource res){
         joueur.getInventaireCraft().addRessource(res);
