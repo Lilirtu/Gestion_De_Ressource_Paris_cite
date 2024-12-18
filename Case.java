@@ -23,12 +23,12 @@ public class Case {
         this.ressource = ressource;
     }
 
-    public void enleverRessource() {
-        if (estOccupee) {
-            this.ressource = null;
-            this.estOccupee = false;
-        }
+    public void takeRessource(){
+        this.ressource = null;
+        this.estOccupee = false;
+
     }
+
 
     private void genererRessource() {
         Random random = new Random();
