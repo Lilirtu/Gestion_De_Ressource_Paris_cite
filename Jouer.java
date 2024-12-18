@@ -1,10 +1,11 @@
-import java.awt.event.*;
+import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 
-public class Jouer {
+public class Jouer extends JFrame{
 
     // Méthode principale de test
     public static void main(String[] args) {
+
         // Création de la carte
         Carte carte = new Carte(10, 10);
         
