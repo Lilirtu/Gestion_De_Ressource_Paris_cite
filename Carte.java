@@ -21,12 +21,12 @@ public class Carte {
 
     public List<Ressource> ressourceList(){
         ListeDesRessource = new ArrayList<>();
-        ListeDesRessource.add(new Fruit("apple",10));
-        ListeDesRessource.add(new Fruit("cherry",20));
-        ListeDesRessource.add(new Fruit("strawberry",30));
-        ListeDesRessource.add(new Minerai("coal",30));
-        ListeDesRessource.add(new Minerai("diamond",40));
-        ListeDesRessource.add(new Minerai("iron",50));
+        ListeDesRessource.add(new Pomme());
+        ListeDesRessource.add(new Cerise());
+        ListeDesRessource.add(new Fraise());
+        ListeDesRessource.add(new Charbon());
+        ListeDesRessource.add(new Diamant());
+        ListeDesRessource.add(new Fer());
         return ListeDesRessource;
     }
 
@@ -53,7 +53,6 @@ public class Carte {
         Collections.shuffle(casesDispo);
 
         // Ressources obligatoires (au moins une de chaque sur la map)
-
         for (Ressource ressource : ListeDesRessource) {
             Case caseChoisie = casesDispo.remove(0); // Prendre une case aléatoire disponible
             caseChoisie.setRessource(ressource);
@@ -62,58 +61,68 @@ public class Carte {
         // Remplir les autres cases aléatoirement
         Random random = new Random();
         for (Case uneCase : casesDispo) {
-            if (random.nextDouble() < 0.1) { // 10% de chance
+            if (random.nextDouble() < 0.2) { // 20% de chance d'avoir une ressource sur la case
+                // 50% de chance que ça soit un minerai
                 if (random.nextBoolean()) {
-                    uneCase.setRessource(Fruit.genererAleatoire());
+                    if (random.nextDouble() < 0.1) { // 10% de chance pour du diamant
+                        uneCase.setRessource(new Diamant());
+                    } else if ((random.nextDouble() < 0.30)) { // 30% de chance pour du fer
+                        uneCase.setRessource(new Fer());
+                    } else {uneCase.setRessource(new Charbon());}
+                // Sinon c'est un fruit
                 } else {
-                    uneCase.setRessource(Minerai.genererAleatoire());
+                    if (random.nextDouble() < 0.3) {
+                        uneCase.setRessource(new Fraise());
+                    } else if (random.nextDouble() < 0.5) {
+                        uneCase.setRessource(new Cerise());
+                    } else {uneCase.setRessource(new Pomme());}
                 }
             }
         }
     }
 
 
-   //Verifier la position est dans la carte
-   public boolean inCarte(int x, int y){
-    return x>=0 && x < cases.length && y>=0  && y<cases[0].length;
-   }
+    // Vérifier la position est dans la carte
+    public boolean inCarte(int x, int y){
+        return x >= 0 && x < cases.length && y >= 0  && y < cases[0].length;
+    }
 
-   //Pour verifier si le joueur peut ce deplacer en haut
-   public boolean canMove(int x, int y){
-    int newXJoueur = joueur.getPositionX()+x;
-    int newYJoueur = joueur.getPositionY()+y;
-    return inCarte(newXJoueur,newYJoueur) && cases[newXJoueur][newYJoueur].estOccupee != true;
-   }
+    // Pour vérifier si le joueur peut se déplacer en haut
+    public boolean canMove(int x, int y){
+        int newXJoueur = joueur.getPositionX()+x;
+        int newYJoueur = joueur.getPositionY()+y;
+        return inCarte(newXJoueur,newYJoueur) && cases[newXJoueur][newYJoueur].estOccupee != true;
+    }
 
-   public void changePositionJoueur(int x, int y){
-    int oldX = joueur.getPositionX();
-    int oldY = joueur.getPositionY();
-    cases[oldX][oldY].estOcupeeParJoeur = false;
+    public void changePositionJoueur(int x, int y){
+        int oldX = joueur.getPositionX();
+        int oldY = joueur.getPositionY();
+        cases[oldX][oldY].estOcupeeParJoeur = false;
 
-    int newX = oldX + x;
-    int newY = oldY + y;
-    joueur.setPositionX(newX);
-    joueur.setPositionY(newY);
-    cases[newX][newY].estOcupeeParJoeur = true;
-   }
+        int newX = oldX + x;
+        int newY = oldY + y;
+        joueur.setPositionX(newX);
+        joueur.setPositionY(newY);
+        cases[newX][newY].estOcupeeParJoeur = true;
+    }
 
-   public boolean nextJoueur(int x, int y){
-    return cases[x][y].estOccupee && 
-        ((y-1 == joueur.getPositionY() && x == joueur.getPositionX() )|| (y+1 == joueur.getPositionY() && x == joueur.getPositionX())|| // en haut en bas
-         (x-1 == joueur.getPositionX() && y == joueur.getPositionY()) || (x+1 == joueur.getPositionX()) && y == joueur.getPositionY()); // a gauche a droite
-   }
+    public boolean nextJoueur(int x, int y){
+        return cases[x][y].estOccupee && 
+            ((y-1 == joueur.getPositionY() && x == joueur.getPositionX() )|| (y+1 == joueur.getPositionY() && x == joueur.getPositionX())|| // en haut en bas
+                (x-1 == joueur.getPositionX() && y == joueur.getPositionY()) || (x+1 == joueur.getPositionX()) && y == joueur.getPositionY()); // a gauche a droite
+    }
 
-   public void ajoutRessource(Ressource res){
-    joueur.getInventaireCraft().addRessource(res);;
-   }
+    public void ajoutRessource(Ressource res){
+        joueur.getInventaireCraft().addRessource(res);
+    }
 
-   public int compteRessource(Ressource res){
-    return this.joueur.getInventaireCraft().compteRessource(res);
-   }
+    public int compteRessource(Ressource res){
+        return this.joueur.getInventaireCraft().compteRessource(res);
+    }
 
-   public boolean joueurOnCases(Case caseAct){
-    return caseAct.x == joueur.getPositionX() && caseAct.y == joueur.getPositionY();
-   }
+    public boolean joueurOnCases(Case caseAct){
+        return caseAct.x == joueur.getPositionX() && caseAct.y == joueur.getPositionY();
+    }
 
     // Getters
     public int getHauteur() {

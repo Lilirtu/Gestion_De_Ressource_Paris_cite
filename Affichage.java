@@ -23,10 +23,10 @@ public class Affichage extends JFrame {
         // Création de la grille
         creerGrille();
 
-        //A revoir 
-        addKeyListener(new KeyAdapter(){
+        // A revoir
+        addKeyListener(new KeyAdapter() {
             @Override
-            public void keyPressed(java.awt.event.KeyEvent e){
+            public void keyPressed(java.awt.event.KeyEvent e) {
                 deplacerJoueur(e);
             }
         });
@@ -38,13 +38,11 @@ public class Affichage extends JFrame {
         requestFocusInWindow();
     }
 
-
-
     // Affichage des images superposées
     class CasePanel extends JPanel {
         private Image imageDeFond;
         private Image imageRessource;
-    
+
         public CasePanel(String cheminImageFond, String cheminImageRessource) {
             // Charger les images avec ImageIcon
             this.imageDeFond = new ImageIcon(cheminImageFond).getImage();
@@ -53,7 +51,7 @@ public class Affichage extends JFrame {
             }
             setPreferredSize(new Dimension(50, 50)); // Taille fixe pour chaque case
         }
-    
+
         @Override
         protected void paintComponent(Graphics g) {
             super.paintComponent(g);
@@ -65,7 +63,7 @@ public class Affichage extends JFrame {
 
             // Dessiner l'image de la ressource centrée (si elle existe)
             if (imageRessource != null) {
-                int largeurRessource = getWidth() / 2;  // Taille réduite (50% de la largeur)
+                int largeurRessource = getWidth() / 2; // Taille réduite (50% de la largeur)
                 int hauteurRessource = getHeight() / 2; // Taille réduite (50% de la hauteur)
 
                 // Calcul des coordonnées pour centrer l'image
@@ -79,7 +77,7 @@ public class Affichage extends JFrame {
     }
 
     private void creerGrille() {
-        if(grilleCarte != null){
+        if (grilleCarte != null) {
             remove(grilleCarte);
         }
         // Création du panneau de grille
@@ -90,15 +88,13 @@ public class Affichage extends JFrame {
             for (int j = 0; j < carte.getLargeur(); j++) {
                 Case caseActuelle = carte.getCase(j, i);
 
-                String cheminImageFond = "ressources/Images/herbe.jpg";
+                String cheminImageFond = "ressources/images/sol/herbe.jpg";
                 String cheminImageRessource = "";
-                if(caseActuelle.estOcupeeParJoeur){
-                    cheminImageRessource = "ressources/Images/avatar.jpg";
-                }
-                else if(caseActuelle.estOccupee){
-                    cheminImageRessource = "ressources/Images/" + caseActuelle.getRessource().getNom() + ".png";
-                }
-                else{
+                if (caseActuelle.estOcupeeParJoeur) {
+                    cheminImageRessource = "ressources/images/joueur/farmer.png";
+                } else if (caseActuelle.estOccupee) {
+                    cheminImageRessource = "ressources/images/loot/" + caseActuelle.getRessource().getNom() + ".png";
+                } else {
                     cheminImageRessource = null;
                 }
 
@@ -124,47 +120,46 @@ public class Affichage extends JFrame {
         repaint();
     }
 
-    // Pour le changement de position 
-    public void deplacerJoueur(KeyEvent e){
+    // Pour le changement de position
+    public void deplacerJoueur(KeyEvent e) {
         boolean moved = false;
         switch (e.getKeyCode()) {
             case KeyEvent.VK_UP:
-                if(carte.canMove(0, -1)){
-                    carte.changePositionJoueur(0,-1);
+                if (carte.canMove(0, -1)) {
+                    carte.changePositionJoueur(0, -1);
                     moved = true;
                 }
                 break;
 
             case KeyEvent.VK_DOWN:
-                if(carte.canMove(0, 1)){
-                    carte.changePositionJoueur(0,1);
+                if (carte.canMove(0, 1)) {
+                    carte.changePositionJoueur(0, 1);
                     moved = true;
                 }
-                break;  
+                break;
 
             case KeyEvent.VK_LEFT:
-                if(carte.canMove(-1, 0)){
-                    carte.changePositionJoueur(-1,0);
+                if (carte.canMove(-1, 0)) {
+                    carte.changePositionJoueur(-1, 0);
                     moved = true;
                 }
                 break;
 
             case KeyEvent.VK_RIGHT:
-                if(carte.canMove(1,0)){
+                if (carte.canMove(1, 0)) {
                     carte.changePositionJoueur(1, 0);
                     moved = true;
                 }
-                break;      
+                break;
 
             default:
                 break;
         }
-        if(moved){
+        if (moved) {
             creerGrille();
         }
-   }
+    }
 
-    
     // Méthode pour afficher les détails d'une case (pour les tests)
     private void afficherDetailsCase(Case caseSelectionnee) {
         String ressource = "";
@@ -173,34 +168,35 @@ public class Affichage extends JFrame {
         JDialog dialogueDetails = new JDialog(this, "Détails de la Case", true);
         dialogueDetails.setLayout(new GridLayout(0, 1));
 
-        //Pour Inventaire du Joueur !!!!!!!!!!!!! revoir comment revenir a la ligne 
-        if(caseSelectionnee.estOcupeeParJoeur()){
+        // Pour Inventaire du Joueur !!!!!!!!!!!!! revoir comment revenir a la ligne
+        if (caseSelectionnee.estOcupeeParJoeur()) {
             afficherInventaireCraft();
 
         }
 
-        else{//Pour la ressource
+        else {// Pour la ressource
             if (caseSelectionnee.estOccupee()) {
                 ressource = "contient " + caseSelectionnee.getRessource().getNom();
-    
-                //Bouton de Recolte
-                if(carte.nextJoueur(caseSelectionnee.getX(),caseSelectionnee.getY())){
+
+                // Bouton de Recolte
+                if (carte.nextJoueur(caseSelectionnee.getX(), caseSelectionnee.getY())) {
                     JButton recolteBouton = new JButton("recolte");
                     recolteBouton.addActionListener(new ActionListener() {
                         public void actionPerformed(ActionEvent e) {
                             carte.ajoutRessource(caseSelectionnee.ressource);
                             caseSelectionnee.takeRessource();
-                            dialogueDetails.dispose(); 
+                            dialogueDetails.dispose();
                             creerGrille();
                         }
                     });
                     dialogueDetails.add(recolteBouton);
                 }
             }
-    
+
             // Ajout des informations
-            dialogueDetails.add(new JLabel("Position : (" + caseSelectionnee.getX() + ", " + caseSelectionnee.getY() + ") " + ressource));
-    
+            dialogueDetails.add(new JLabel(
+                    "Position : (" + caseSelectionnee.getX() + ", " + caseSelectionnee.getY() + ") " + ressource));
+
             // Bouton de fermeture
             JButton fermerBouton = new JButton("Fermer");
             fermerBouton.addActionListener(new ActionListener() {
@@ -209,52 +205,51 @@ public class Affichage extends JFrame {
                 }
             });
             dialogueDetails.add(fermerBouton);
-    
+
             // Dimensionnement et affichage
             dialogueDetails.pack();
             dialogueDetails.setLocationRelativeTo(this);
-            dialogueDetails.setVisible(true);}
+            dialogueDetails.setVisible(true);
+        }
     }
 
-    
     public void afficherInventaireCraft() {
         JDialog dialogueDetails = new JDialog(this, "InventaireCraft Du Joueur", true);
         dialogueDetails.setLayout(new GridLayout(2, 1)); // Deux JPanels en dessous l'un de l'autre
-        dialogueDetails.setPreferredSize(new Dimension(500, 500)); //Dimension de la dialogue
-    
+        dialogueDetails.setPreferredSize(new Dimension(500, 500)); // Dimension de la dialogue
+
         // Premier JPanel avec un JScrollPane
         JPanel panel2 = new JPanel(new GridLayout(0, 1)); // Contiendra plusieurs lignes d'images et de texte
         JScrollPane scrollPane1 = new JScrollPane();
-        
+
         // Créer et ajouter les éléments (JLabel) dans le JScrollPane
-        for(Ressource res : carte.getListeRessource()){
+        for (Ressource res : carte.getListeRessource()) {
             panel2.add(prepareLabel(res));
         }
         scrollPane1.setViewportView(panel2);
         dialogueDetails.add(scrollPane1);
-    
+
         // Deuxième JPanel avec un JScrollPane Pour Les Craft Later
         JPanel panel3 = new JPanel(new GridLayout(0, 1)); // Contiendra plusieurs lignes d'images et de texte
         JScrollPane scrollPane2 = new JScrollPane();
-    
+
         scrollPane2.setViewportView(panel3);
         dialogueDetails.add(scrollPane2);
-    
+
         // Afficher le dialogue
         dialogueDetails.pack();
         dialogueDetails.setLocationRelativeTo(this);
         dialogueDetails.setVisible(true);
     }
 
-    private JLabel prepareLabel(Ressource res){
-        ImageIcon Image1 = new ImageIcon("ressources/Images/"+res.getNom()+".png");
-        ImageIcon resizedImage = new ImageIcon(Image1.getImage().getScaledInstance(50, 50, Image.SCALE_SMOOTH)); // Redimensionner l'image
+    private JLabel prepareLabel(Ressource res) {
+        ImageIcon Image1 = new ImageIcon("ressources/Images/" + res.getNom() + ".png");
+        ImageIcon resizedImage = new ImageIcon(Image1.getImage().getScaledInstance(50, 50, Image.SCALE_SMOOTH)); // Redimensionner
+                                                                                                                 // l'image
         JLabel label = new JLabel(resizedImage);
-        label.setText(res.getNom() +": "+ carte.compteRessource(res));
+        label.setText(res.getNom() + ": " + carte.compteRessource(res));
         return label;
 
     }
-    
-    
 
 }

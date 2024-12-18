@@ -1,4 +1,3 @@
-import java.util.Random;
 
 public class Case {
     int x;
@@ -14,8 +13,6 @@ public class Case {
         this.estOcupeeParJoeur = false;
         this.ressource = null;
 
-        // Initialiser potentiellement une ressource
-        genererRessource();
     }
 
     public void setRessource(Ressource ressource) {
@@ -27,21 +24,6 @@ public class Case {
         this.ressource = null;
         this.estOccupee = false;
 
-    }
-
-
-    private void genererRessource() {
-        Random random = new Random();
-
-        // Générer une probabilité de 20%
-        if (random.nextDouble() < 0.2) { // 20% de chance
-            // Décider si c'est un Fruit ou un Minerai (50%/50%)
-            if (random.nextBoolean()) {
-                this.setRessource(Fruit.genererAleatoire()); // Exemple de fruit
-            } else {
-                this.setRessource(Minerai.genererAleatoire()); // Exemple de minerai
-            }
-        }
     }
 
     // Getters
