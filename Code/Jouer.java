@@ -4,7 +4,7 @@ import javax.swing.SwingUtilities;
 public class Jouer extends JFrame{
 
     // Méthode principale de test
-    public static void main(String[] args) {
+    public static void main(String[] args) throws ConfigurationInvalideException {
 
         // Création de la carte
         Carte carte = new Carte(10, 10);

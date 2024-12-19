@@ -5,6 +5,7 @@ public class Case {
     boolean estOccupee;
     boolean estOcupeeParJoeur;
     boolean estMarche;
+    boolean estMachine;
     Ressource ressource;
 
     public Case(int x, int y) {
@@ -33,6 +34,7 @@ public class Case {
     public int getY() {return y;}
     public boolean estOccupee() {return estOccupee;}
     public boolean estOcupeeParJoeur(){return estOcupeeParJoeur;}
+    public boolean estMachine() {return estMachine;}
     public boolean estMarche() {return estMarche;}
     public Ressource getRessource() {return this.ressource;}
 

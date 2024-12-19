@@ -13,7 +13,7 @@ public class Carte {
     private Joueur joueur;
     private List<Ressource> ListeDesRessource;
 
-    public Carte(int l, int h) {
+    public Carte(int l, int h) throws ConfigurationInvalideException {
         largeur = l;
         hauteur = h;
         cases = new Case[largeur][hauteur];
@@ -55,11 +55,13 @@ public class Carte {
                     cases[i][j].estOcupeeParJoeur = true;
                     cases[i][j].estOccupee = false;
                     cases[i][j].estMarche = false;
+                    cases[i][j].estMachine = false;
                 } else if (i == marche.getCaseMarche().getX() && j == marche.getCaseMarche().getY()) {
                     cases[i][j] = marche.getCaseMarche();
                     cases[i][j].estMarche = true;
                     cases[i][j].estOcupeeParJoeur = false;
                     cases[i][j].estOccupee = false;
+                    cases[i][j].estMachine = false;
                 }
                 else{
                     cases[i][j] = new Case(i, j);
@@ -110,7 +112,8 @@ public class Carte {
     public boolean canMove(int x, int y){
         int newXJoueur = joueur.getPositionX()+x;
         int newYJoueur = joueur.getPositionY()+y;
-        return inCarte(newXJoueur,newYJoueur) && cases[newXJoueur][newYJoueur].estOccupee != true && !cases[newXJoueur][newYJoueur].estMarche();
+        return inCarte(newXJoueur,newYJoueur) && cases[newXJoueur][newYJoueur].estOccupee != true && 
+        !cases[newXJoueur][newYJoueur].estMarche() && !cases[newXJoueur][newYJoueur].estMachine();
     }
 
     public void changePositionJoueur(int x, int y){
@@ -125,7 +128,13 @@ public class Carte {
     }
 
     public boolean nextJoueur(int x, int y){
-        return (cases[x][y].estOccupee || cases[x][y].estMarche()) && 
+        return (cases[x][y].estOccupee || cases[x][y].estMarche() || cases[x][y].estMachine()) && 
+            (((y-1 == joueur.getPositionY() && x == joueur.getPositionX() )|| (y+1 == joueur.getPositionY() && x == joueur.getPositionX())|| // en haut en bas
+                (x-1 == joueur.getPositionX() && y == joueur.getPositionY()) || (x+1 == joueur.getPositionX()) && y == joueur.getPositionY())); // a gauche a droite
+    }
+
+    public boolean nextMarche(int x, int y) {
+        return (cases[x][y].estMarche()) && 
             (((y-1 == joueur.getPositionY() && x == joueur.getPositionX() )|| (y+1 == joueur.getPositionY() && x == joueur.getPositionX())|| // en haut en bas
                 (x-1 == joueur.getPositionX() && y == joueur.getPositionY()) || (x+1 == joueur.getPositionX()) && y == joueur.getPositionY())); // a gauche a droite
     }
@@ -144,15 +153,12 @@ public class Carte {
     }
 
     // Getters
-    public int getHauteur() {
-        return hauteur;
-    }
-
-    public int getLargeur() {
-        return largeur;
-    }
-
+    public int getHauteur() {return hauteur;}
+    public int getLargeur() {return largeur;}
     public Case getCaseDepart() {return caseDepart;}
+    public Marche getMarche() {return marche;}
+    public Joueur getJoueur() {return joueur;}
+    public List<Ressource> getListeRessource(){return this.ListeDesRessource;}
 
     // Obtenir une case spécifique
     public Case getCase(int x, int y) {
@@ -161,6 +167,4 @@ public class Carte {
         }
         return cases[x][y];
     }
-
-    public List<Ressource> getListeRessource(){return this.ListeDesRessource;}
 }

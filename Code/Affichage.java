@@ -1,5 +1,6 @@
 import java.awt.*;
 import java.awt.event.*;
+import java.lang.reflect.Array;
 import javax.swing.*;
 
 public class Affichage extends JFrame {
@@ -174,7 +175,7 @@ public class Affichage extends JFrame {
         }
 
         // Afficher ce que le marché a à vendre
-        else if (caseSelectionnee.estMarche() && carte.nextJoueur(caseSelectionnee.getX(), caseSelectionnee.getY())) {afficherMarche();}
+        else if (caseSelectionnee.estMarche() && carte.nextJoueur(caseSelectionnee.getX(), caseSelectionnee.getY())) {afficherChoixAchatVente();}
 
         else {// Pour la ressource
             if (caseSelectionnee.estOccupee()) {
@@ -228,6 +229,10 @@ public class Affichage extends JFrame {
         for (Ressource res : carte.getListeRessource()) {
             panel2.add(prepareLabel(res));
         }
+
+        for (Machine ma : carte.getJoueur().getInventaireCraft().getMachine()) {
+            panel2.add(prepareLabel(ma));
+        }
         scrollPane1.setViewportView(panel2);
         dialogueDetails.add(scrollPane1);
 
@@ -244,7 +249,7 @@ public class Affichage extends JFrame {
         dialogueDetails.setVisible(true);
     }
 
-    public void afficherMarche() {
+    public void afficherMarcheAVendre() {
         JDialog dialogueDetails = new JDialog(this, "Marché", true);
         dialogueDetails.setLayout(new GridLayout(2, 1)); // Deux JPanels en dessous l'un de l'autre
         dialogueDetails.setPreferredSize(new Dimension(500, 500)); // Dimension de la dialogue
@@ -252,6 +257,43 @@ public class Affichage extends JFrame {
         // Premier JPanel qui contiendra les machines à vendre
         JPanel panel2 = new JPanel(new GridLayout(0, 1)); // Contiendra plusieurs lignes d'images et de texte
         JScrollPane scrollPane1 = new JScrollPane();
+
+        // Créer et ajouter les éléments (JLabel) dans le JScrollPane
+        for (Machine machine : carte.getMarche().getInventaire()) {
+            JPanel ligneMachine = new JPanel(new BorderLayout());
+        
+            // Ajouter les informations de la machine à gauche
+            JLabel labelMachine = prepareLabelMachine(machine);
+            ligneMachine.add(labelMachine, BorderLayout.CENTER);
+            
+            // Créer et configurer le bouton d'achat
+            JButton btnAcheter = new JButton("Acheter");
+            btnAcheter.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    // Logique d'achat à implémenter
+                    try {
+                        carte.getMarche().acheterMachine(machine, carte.getJoueur());
+                        JOptionPane.showMessageDialog(dialogueDetails, 
+                            "Machine achetée avec succès !", 
+                            "Achat réussi", 
+                            JOptionPane.INFORMATION_MESSAGE);
+                        // Rafraîchir l'affichage après l'achat
+                        dialogueDetails.dispose();
+                        afficherMarcheAVendre();
+                    } catch (Exception ex) {
+                        JOptionPane.showMessageDialog(dialogueDetails,
+                            "Erreur lors de l'achat : " + ex.getMessage(),
+                            "Erreur",
+                            JOptionPane.ERROR_MESSAGE);
+                    }
+                }
+            });
+            ligneMachine.add(btnAcheter, BorderLayout.EAST);
+        
+            // Ajouter la ligne complète au panel principal
+            panel2.add(ligneMachine);
+        }
 
         scrollPane1.setViewportView(panel2);
         dialogueDetails.add(scrollPane1);
@@ -269,6 +311,93 @@ public class Affichage extends JFrame {
         dialogueDetails.setVisible(true);
     }
 
+    public void afficherMarcheAVendreVente() {
+        // Vérifier si le joueur a des ressources à vendre
+        if (carte.getJoueur().getInventaireRessources().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Vous n'avez aucune ressource à vendre", "Aucune ressource",
+            JOptionPane.INFORMATION_MESSAGE);
+            return; // Ferme la méthode sans afficher la fenêtre
+        }
+
+        // Création de la fenêtre de vente
+        JDialog dialogueDetails = new JDialog(this, "Marché - Vente", true);
+        dialogueDetails.setLayout(new GridLayout(2, 1)); // Deux JPanels en dessous l'un de l'autre
+        dialogueDetails.setPreferredSize(new Dimension(500, 500));
+    
+        // Exemple : Affichage des ressources du joueur pour la vente
+        JPanel panelRessources = new JPanel(new GridLayout(0, 1));
+        JScrollPane scrollPaneRessources = new JScrollPane();
+    
+        for (Ressource ressource : carte.getJoueur().getInventaireRessources()) {
+            JPanel ligneRessource = new JPanel(new BorderLayout());
+    
+            JLabel labelRessource = prepareLabel(ressource);
+            ligneRessource.add(labelRessource, BorderLayout.CENTER);
+    
+            JButton btnVendre = new JButton("Vendre");
+            btnVendre.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+
+                        // Logique de vente ici
+                        carte.getJoueur().vendreRessource(ressource);
+                        JOptionPane.showMessageDialog(dialogueDetails, "Ressource vendue avec succès !");
+                        dialogueDetails.dispose();
+                        afficherMarcheAVendreVente();
+
+                }
+            });
+    
+            ligneRessource.add(btnVendre, BorderLayout.EAST);
+            panelRessources.add(ligneRessource);
+        }
+    
+        scrollPaneRessources.setViewportView(panelRessources);
+        dialogueDetails.add(scrollPaneRessources);
+    
+        // Deuxième JPanel pour d'autres options si nécessaire
+        JPanel panelOptions = new JPanel(new GridLayout(0, 1));
+        JScrollPane scrollPaneOptions = new JScrollPane();
+    
+        scrollPaneOptions.setViewportView(panelOptions);
+        dialogueDetails.add(scrollPaneOptions);
+    
+        dialogueDetails.pack();
+        dialogueDetails.setLocationRelativeTo(this);
+        dialogueDetails.setVisible(true);
+    }
+
+    public void afficherChoixAchatVente() {
+        JDialog dialogueChoix = new JDialog(this, "Choix d'Action", true);
+        dialogueChoix.setLayout(new FlowLayout());
+        dialogueChoix.setSize(300, 100);
+        dialogueChoix.setLocationRelativeTo(this);
+    
+        // Bouton pour l'achat
+        JButton btnAcheter = new JButton("Acheter");
+        btnAcheter.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                dialogueChoix.dispose();
+                afficherMarcheAVendre(); // Affiche la fenêtre d'achat
+            }
+        });
+    
+        // Bouton pour la vente
+        JButton btnVendre = new JButton("Vendre");
+        btnVendre.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                dialogueChoix.dispose();
+                afficherMarcheAVendreVente(); // Affiche la fenêtre de vente
+            }
+        });
+    
+        dialogueChoix.add(btnAcheter);
+        dialogueChoix.add(btnVendre);
+        dialogueChoix.setVisible(true);
+    }
+
 
     private JLabel prepareLabel(Ressource res) {
         ImageIcon Image1 = new ImageIcon("ressources/images/loot/" + res.getNom() + ".png");
@@ -276,6 +405,24 @@ public class Affichage extends JFrame {
                                                                                                                  // l'image
         JLabel label = new JLabel(resizedImage);
         label.setText(res.getNom() + ": " + carte.compteRessource(res));
+        return label;
+    }
+
+    private JLabel prepareLabel(Machine res) {
+        ImageIcon Image1 = new ImageIcon("ressources/images/batiments/" + res.getNom() + ".png");
+        ImageIcon resizedImage = new ImageIcon(Image1.getImage().getScaledInstance(50, 50, Image.SCALE_SMOOTH)); // Redimensionner
+                                                                                                                 // l'image
+        JLabel label = new JLabel(resizedImage);
+        label.setText(res.getNom());
+        return label;
+    }
+
+    private JLabel prepareLabelMachine(Machine m) {
+        ImageIcon Image1 = new ImageIcon("ressources/images/batiments/" + m.getNom() + ".png");
+        ImageIcon resizedImage = new ImageIcon(Image1.getImage().getScaledInstance(50, 50, Image.SCALE_SMOOTH)); // Redimensionner
+                                                                                                                 // l'image
+        JLabel label = new JLabel(resizedImage);
+        label.setText(m.getConfig() + ": " + m.getPrix());
         return label;
 
     }
