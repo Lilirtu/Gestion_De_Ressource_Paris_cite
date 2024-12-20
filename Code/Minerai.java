@@ -1,7 +1,7 @@
 
-public class Minerai extends Ressource {
-    public Minerai(String nom, int prix) {
-        super(nom, prix);
+public abstract class Minerai extends Ressource {
+    public Minerai(String nom, int prix, int temps) {
+        super(nom, prix, temps);
     }
 
     @Override

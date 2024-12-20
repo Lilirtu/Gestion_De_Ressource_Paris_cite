@@ -54,6 +54,7 @@ public class Carte {
                     joueur = new Joueur(caseDepart);
                     cases[i][j].estOcupeeParJoeur = true;
                     cases[i][j].estOccupee = false;
+                    cases[i][j].estUneCaseRessource = false;
                     cases[i][j].estMarche = false;
                     cases[i][j].estMachine = false;
                 } else if (i == marche.getCaseMarche().getX() && j == marche.getCaseMarche().getY()) {
@@ -61,6 +62,7 @@ public class Carte {
                     cases[i][j].estMarche = true;
                     cases[i][j].estOcupeeParJoeur = false;
                     cases[i][j].estOccupee = false;
+                    cases[i][j].estUneCaseRessource = false;
                     cases[i][j].estMachine = false;
                 }
                 else{
@@ -104,7 +106,7 @@ public class Carte {
 
 
     // Vérifier la position est dans la carte
-    public boolean inCarte(int x, int y){
+    public boolean inCarte(int x, int y){ //avec les nouvelles coordonne apres deplacement
         return x >= 0 && x < cases.length && y >= 0  && y < cases[0].length;
     }
 
