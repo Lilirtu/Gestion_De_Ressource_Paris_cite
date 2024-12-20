@@ -1,32 +1,64 @@
+import javax.swing.SwingUtilities;
 
-public class Case {
+public class Case implements Runnable{
     int x;
     int y;
-    boolean estOccupee;
+    boolean estOccupee; // pour savoir si la cases contient une ressource non recolte
     boolean estOcupeeParJoeur;
     boolean estMarche;
     boolean estMachine;
+    boolean estUneCaseRessource; // pour savoir si la cases est une case qui genere des ressource 
     Ressource ressource;
+    Thread RessourceThread; // thread qui marche en parallele avec le thread principale 
+    boolean runningRessource; //Pour savoir quand regenerer des ressource
 
     public Case(int x, int y) {
         this.x = x;
         this.y = y;
         this.estOccupee = false;
         this.estOcupeeParJoeur = false;
+        this.estUneCaseRessource = false;
         this.estMarche = false;
         this.ressource = null;
+        this.runningRessource = false;
+    }
 
+    public void startThread(){
+        RessourceThread = new Thread(this);
+        RessourceThread.start();
+    }
+
+    // commentaire 
+    @Override
+    public void run() {
+                while(runningRessource){
+            try{
+                Thread.sleep(this.ressource.getTempsRegeneration()); 
+                SwingUtilities.invokeLater(()-> regenererUneRessource()); // on realise cette fonction que quand le temps de regeneration de ressource est terminer 
+                System.out.println("regeneration ressource");
+            }catch(InterruptedException e){
+                System.out.println("Interrupted");
+                break;
+            }
+        }
     }
 
     public void setRessource(Ressource ressource) {
+        this.estUneCaseRessource = true;
         this.estOccupee = true;
         this.ressource = ressource;
     }
 
     public void takeRessource(){
-        this.ressource = null;
         this.estOccupee = false;
 
+    }
+
+    public void regenererUneRessource(){
+        if(this.estUneCaseRessource && !this.estOccupee){
+            this.setRessource(this.ressource);
+        }
+        this.runningRessource = false; // quand la regeneration est faite on met running en pause pour arreter la regeneration inutile de ressource tt le temps;
     }
 
     // Getters
