@@ -14,7 +14,9 @@ public class Jouer extends JFrame{
             public void run() {
                 Affichage affichage = new Affichage(carte);
                 affichage.setVisible(true);
+                affichage.startThread();
             }
+
         });
     }
 }
