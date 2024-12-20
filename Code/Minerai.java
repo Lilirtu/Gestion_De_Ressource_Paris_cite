@@ -8,5 +8,9 @@ public abstract class Minerai extends Ressource {
     public String getType() {
         return "Minerai";
     }
+    @Override
+    public String getTypeRecolte(){
+        return "Laborieurse";
+    }
 
 }
