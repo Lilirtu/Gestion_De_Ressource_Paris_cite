@@ -17,16 +17,25 @@ public class Joueur {
     private Case caseActuelle;
     private InventaireCraft inventaireCraft;
     private int argent;
+    private boolean canMove;
 
     public Joueur(Case caseDepart){
         this.argent = 0; // En attendant la fonction vendre
         this.caseActuelle = caseDepart;
+        this.canMove = true;
         this.inventaireCraft = new InventaireCraft();
     }
 
     public boolean canBuy(Machine machine) {
         return argent >= machine.getPrix();
     } 
+
+    public boolean getcanMove(){
+        return canMove;
+    }
+    public void setCanMove(boolean b){
+        this.canMove = b;
+    }
 
     public void acheterMachine(Machine machine) throws SoldeInsuffisantException {
         if (canBuy(machine)) {

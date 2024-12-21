@@ -3,6 +3,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+import javax.swing.JDialog;
+
 
 public class Carte {
     private final int largeur;
@@ -142,8 +144,11 @@ public class Carte {
     }
 
 
-    public void ajoutRessource(Ressource res){
-        joueur.getInventaireCraft().addRessource(res);
+    public void ajoutRessource(Case casse){
+        joueur.getInventaireCraft().addRessource(casse.getRessource());
+        casse.takeRessource();
+        casse.startThread(); // on commence le thread de regeneration de ressource 
+        casse.runningRessource = true; // le running de la ressource est true pour commencer la regeneration
     }
 
     public int compteRessource(Ressource res){

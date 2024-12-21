@@ -8,4 +8,8 @@ public abstract class Fruit extends Ressource {
     public String getType() {
         return "Fruit";
     }
+    @Override
+    public String getTypeRecolte(){
+        return "Temporisee";
+    }
 }
