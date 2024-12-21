@@ -1,6 +1,7 @@
 import java.awt.*;
 import java.awt.event.*;
 import javax.swing.*;
+import javax.swing.text.Caret;
 
 public class Affichage extends JFrame  implements Runnable{
     private Carte carte;
@@ -194,7 +195,18 @@ public class Affichage extends JFrame  implements Runnable{
         // Afficher ce que le marché a à vendre
         else if (caseSelectionnee.estMarche() && carte.nextJoueur(caseSelectionnee.getX(), caseSelectionnee.getY())) {afficherChoixAchatVente();}
 
-        else {// Pour la ressource
+        else if (caseSelectionnee.estMachine()) {
+            ressource = "contient " + caseSelectionnee.getMachine().getNom() + " de type : " + caseSelectionnee.getMachine().getConfig();
+            dialogueDetails.add(new JLabel(
+                "Position : (" + caseSelectionnee.getX() + ", " + caseSelectionnee.getY() + ") " + ressource));
+
+            // Dimensionnement et affichage
+            dialogueDetails.pack();
+            dialogueDetails.setLocationRelativeTo(this);
+            dialogueDetails.setVisible(true);
+        }
+
+        else { // Pour la ressource
             if (caseSelectionnee.estOccupee()) {
                 ressource = "contient" + caseSelectionnee.getRessource().getNom();
 
@@ -239,8 +251,20 @@ public class Affichage extends JFrame  implements Runnable{
                     });
                     dialogueDetails.add(recolteBouton);
                 }
+            } else {
+                if (carte.getJoueur().aMachine()) {
+                    JButton poser = new JButton("poser une machine");
+                    poser.addActionListener(new ActionListener() {
+                        public void actionPerformed(ActionEvent e) {
+                            dialogueDetails.dispose();
+                            afficherInventaireMachine(caseSelectionnee.getX(), caseSelectionnee.getY());
+                            creerGrille();
+                        }
+                    });
+                    dialogueDetails.add(poser);
+                }
+                
             }
-
             // Ajout des informations
             dialogueDetails.add(new JLabel(
                     "Position : (" + caseSelectionnee.getX() + ", " + caseSelectionnee.getY() + ") " + ressource));
@@ -413,6 +437,47 @@ public class Affichage extends JFrame  implements Runnable{
         dialogueDetails.setVisible(true);
     }
 
+    public void afficherInventaireMachine(int x, int y) {
+        JDialog dialogueDetails = new JDialog(this, "Machines disponibles", true);
+        dialogueDetails.setLayout(new GridLayout(2, 1)); // Deux JPanels en dessous l'un de l'autre
+        dialogueDetails.setPreferredSize(new Dimension(500, 500)); // Dimension de la dialogue
+
+        // Premier JPanel qui contiendra les machines à vendre
+        JPanel panel2 = new JPanel(new GridLayout(0, 1)); // Contiendra plusieurs lignes d'images et de texte
+        JScrollPane scrollPane1 = new JScrollPane();
+
+        // Créer et ajouter les éléments (JLabel) dans le JScrollPane
+        for (Machine machine : carte.getJoueur().getInventaireMachines()) {
+            JPanel ligneMachine = new JPanel(new BorderLayout());
+        
+            // Ajouter les informations de la machine à gauche
+            JLabel labelMachine = prepareLabel(machine);
+            ligneMachine.add(labelMachine, BorderLayout.CENTER);
+
+            // Créer et configurer le bouton d'achat
+            JButton btnPoser = new JButton("Poser");
+            btnPoser.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    carte.poserMachine(x, y, machine);
+                    dialogueDetails.dispose();
+                    creerGrille();
+                }
+            }
+            );
+            ligneMachine.add(btnPoser, BorderLayout.EAST);
+        
+            // Ajouter la ligne complète au panel principal
+            panel2.add(ligneMachine);
+        }
+        scrollPane1.setViewportView(panel2);
+        dialogueDetails.add(scrollPane1);
+    
+        dialogueDetails.pack();
+        dialogueDetails.setLocationRelativeTo(this);
+        dialogueDetails.setVisible(true);
+    }
+
     public void afficherChoixAchatVente() {
         JDialog dialogueChoix = new JDialog(this, "Choix d'Action", true);
         dialogueChoix.setLayout(new FlowLayout());
@@ -459,7 +524,7 @@ public class Affichage extends JFrame  implements Runnable{
         ImageIcon resizedImage = new ImageIcon(Image1.getImage().getScaledInstance(50, 50, Image.SCALE_SMOOTH)); // Redimensionner
                                                                                                                  // l'image
         JLabel label = new JLabel(resizedImage);
-        label.setText(res.getNom());
+        label.setText(res.getNom() + " : " + carte.getJoueur().getInventaireCraft().compteMachine(res));
         return label;
     }
 

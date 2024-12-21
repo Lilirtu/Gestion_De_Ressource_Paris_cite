@@ -34,6 +34,16 @@ public class InventaireCraft {
         return count;
     }
 
+    public int compteMachine(Machine res){
+        int count = 0;
+        for (Machine Machine: machinesDisponibles){
+            if(Machine.getNom().equals(res.getNom())){
+                count ++;
+            }
+        }
+        return count;
+    }
+
     public int stock(){
         int count = 0;
         for (Ressource ressource: ressourcesDisponible){

@@ -9,8 +9,10 @@ public class Case implements Runnable{
     boolean estMachine;
     boolean estUneCaseRessource; // pour savoir si la cases est une case qui genere des ressource 
     Ressource ressource;
-    Thread RessourceThread; // thread qui marche en parallele avec le thread principale 
-    boolean runningRessource; //Pour savoir quand regenerer des ressource
+    Thread RessourceThread; // thread qui marche en parallèle avec le thread principal
+    boolean runningRessource; // Pour savoir quand regénérer des ressources
+
+    private Machine machine;
 
     public Case(int x, int y) {
         this.x = x;
@@ -19,6 +21,7 @@ public class Case implements Runnable{
         this.estOcupeeParJoeur = false;
         this.estUneCaseRessource = false;
         this.estMarche = false;
+        this.machine = null;
         this.ressource = null;
         this.runningRessource = false;
     }
@@ -42,6 +45,21 @@ public class Case implements Runnable{
             }
         }
     }
+
+    public void poserMachine(Machine mach) {
+        this.machine = mach;
+        this.estMachine = true;
+        this.estOccupee = false;
+        this.estOcupeeParJoeur = false;
+        this.estMarche = false;
+    }
+
+    public Machine retirerMachine() {
+        Machine tmp = this.machine;
+        this.machine = null;
+        this.estMachine = false;
+        return tmp;
+    } 
 
     public void setRessource(Ressource ressource) {
         this.estUneCaseRessource = true;
@@ -79,5 +97,6 @@ public class Case implements Runnable{
     public boolean estMachine() {return estMachine;}
     public boolean estMarche() {return estMarche;}
     public Ressource getRessource() {return this.ressource;}
+    public Machine getMachine() {return this.machine;}
 
 }
