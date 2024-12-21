@@ -49,7 +49,7 @@ public class Affichage extends JFrame  implements Runnable{
             try{
                 Thread.sleep(100);
                 SwingUtilities.invokeLater(()-> GrilleDuJeu()); // il faut toujours faire update la carte quand un truc est fais a l'ecran
-                System.out.println("updates grille");
+                //System.out.println("updates grille");
             }catch(InterruptedException e){
                 System.out.println("Interrupted");
                 break;
