@@ -84,6 +84,8 @@ public class Affichage extends JFrame  implements Runnable{
                         cheminImageRessource = "ressources/images/batiments/marche.png";
                     } else if (caseActuelle.estOccupee) {
                         cheminImageRessource = "ressources/images/loot/" + caseActuelle.getRessource().getNom() + ".png";
+                    } else if (caseActuelle.estMachine()) {
+                        cheminImageRessource = "ressources/images/batiments/" + caseActuelle.getMachine().getNom() + ".png";
                     }
         
                     // Update the images in the CasePanel
@@ -113,7 +115,10 @@ public class Affichage extends JFrame  implements Runnable{
                         cheminImageRessource = "ressources/images/batiments/marche.png";
                     } else if (caseActuelle.estOccupee) {
                         cheminImageRessource = "ressources/images/loot/" + caseActuelle.getRessource().getNom() + ".png";
-                    } else {
+                    } else if (caseActuelle.estMachine()) {
+                        cheminImageRessource = "ressources/images/batiments/" + caseActuelle.getMachine().getNom() + ".png";
+                    }
+                    else {
                         cheminImageRessource = null;
                     }
 
@@ -258,7 +263,7 @@ public class Affichage extends JFrame  implements Runnable{
                         public void actionPerformed(ActionEvent e) {
                             dialogueDetails.dispose();
                             afficherInventaireMachine(caseSelectionnee.getX(), caseSelectionnee.getY());
-                            creerGrille();
+                            GrilleDuJeu();
                         }
                     });
                     dialogueDetails.add(poser);
@@ -461,7 +466,7 @@ public class Affichage extends JFrame  implements Runnable{
                 public void actionPerformed(ActionEvent e) {
                     carte.poserMachine(x, y, machine);
                     dialogueDetails.dispose();
-                    creerGrille();
+                    GrilleDuJeu();
                 }
             }
             );
