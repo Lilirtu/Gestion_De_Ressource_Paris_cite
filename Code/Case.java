@@ -35,7 +35,7 @@ public class Case implements Runnable{
             try{
                 Thread.sleep(this.ressource.getTempsRegeneration()); 
                 SwingUtilities.invokeLater(()-> regenererUneRessource()); // on realise cette fonction que quand le temps de regeneration de ressource est terminer 
-                System.out.println("regeneration ressource");
+                //System.out.println("regeneration ressource");
             }catch(InterruptedException e){
                 System.out.println("Interrupted");
                 break;
