@@ -17,10 +17,12 @@ public class Joueur {
     private Case caseActuelle;
     private InventaireCraft inventaireCraft;
     private int argent;
+    private boolean canMove;
 
     public Joueur(Case caseDepart){
         this.argent = 900; // En attendant la fonction vendre
         this.caseActuelle = caseDepart;
+        this.canMove = true;
         this.inventaireCraft = new InventaireCraft();
     }
 

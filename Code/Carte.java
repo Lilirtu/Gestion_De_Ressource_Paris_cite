@@ -3,6 +3,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+import javax.swing.JDialog;
+
 
 public class Carte {
     private final int largeur;
@@ -54,6 +56,7 @@ public class Carte {
                     joueur = new Joueur(caseDepart);
                     cases[i][j].estOcupeeParJoeur = true;
                     cases[i][j].estOccupee = false;
+                    cases[i][j].estUneCaseRessource = false;
                     cases[i][j].estMarche = false;
                     cases[i][j].estMachine = false;
                 } else if (i == marche.getCaseMarche().getX() && j == marche.getCaseMarche().getY()) {
@@ -61,6 +64,7 @@ public class Carte {
                     cases[i][j].estMarche = true;
                     cases[i][j].estOcupeeParJoeur = false;
                     cases[i][j].estOccupee = false;
+                    cases[i][j].estUneCaseRessource = false;
                     cases[i][j].estMachine = false;
 
                 } else if (i == 2 && j == 2) {
@@ -108,7 +112,7 @@ public class Carte {
 
 
     // Vérifier la position est dans la carte
-    public boolean inCarte(int x, int y){
+    public boolean inCarte(int x, int y){ //avec les nouvelles coordonne apres deplacement
         return x >= 0 && x < cases.length && y >= 0  && y < cases[0].length;
     }
 
@@ -163,8 +167,11 @@ public class Carte {
     }
 
 
-    public void ajoutRessource(Ressource res){
-        joueur.getInventaireCraft().addRessource(res);
+    public void ajoutRessource(Case casse){
+        joueur.getInventaireCraft().addRessource(casse.getRessource());
+        casse.takeRessource();
+        casse.startThread(); // on commence le thread de regeneration de ressource 
+        casse.runningRessource = true; // le running de la ressource est true pour commencer la regeneration
     }
 
     public int compteRessource(Ressource res){

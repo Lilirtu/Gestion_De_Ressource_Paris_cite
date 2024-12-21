@@ -1,14 +1,16 @@
 import java.awt.*;
 import java.awt.event.*;
-import java.lang.reflect.Array;
 import javax.swing.*;
 import javax.swing.text.Caret;
 
-public class Affichage extends JFrame {
+public class Affichage extends JFrame  implements Runnable{
     private Carte carte;
     private JPanel grilleCarte;
+    Thread gameThread; // thread du jeu principale 
+    boolean running; // boolean pour savoir quand arreter le thread et quand le continue
 
     public Affichage(Carte carte) {
+        running = true;
         this.carte = carte;
 
         // Configuration de la fenêtre
@@ -19,151 +21,163 @@ public class Affichage extends JFrame {
         setLayout(new BorderLayout());
 
         // Création de la grille
-        creerGrille();
+        GrilleDuJeu();
 
         // A revoir
         addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(java.awt.event.KeyEvent e) {
                 deplacerJoueur(e);
+
             }
         });
         // Dimensionnement et positionnement
         pack();
         setLocationRelativeTo(null);
-
         setFocusable(true);
         requestFocusInWindow();
     }
 
-    // Affichage des images superposées
-    class CasePanel extends JPanel {
-        private Image imageDeFond;
-        private Image imageRessource;
+    public void startThread(){
+        gameThread = new Thread(this);
+        gameThread.start();
+    }
 
-        public CasePanel(String cheminImageFond, String cheminImageRessource) {
-            // Charger les images avec ImageIcon
-            this.imageDeFond = new ImageIcon(cheminImageFond).getImage();
-            if (cheminImageRessource != null) {
-                this.imageRessource = new ImageIcon(cheminImageRessource).getImage();
-            }
-            setPreferredSize(new Dimension(50, 50)); // Taille fixe pour chaque case
-        }
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            super.paintComponent(g);
-
-            // Dessiner l'image de fond (pleine taille de la case)
-            if (imageDeFond != null) {
-                g.drawImage(imageDeFond, 0, 0, getWidth(), getHeight(), this);
-            }
-
-            // Dessiner l'image de la ressource centrée (si elle existe)
-            if (imageRessource != null) {
-                int largeurRessource = getWidth() / 2; // Taille réduite (50% de la largeur)
-                int hauteurRessource = getHeight() / 2; // Taille réduite (50% de la hauteur)
-
-                // Calcul des coordonnées pour centrer l'image
-                int x = (getWidth() - largeurRessource) / 2;
-                int y = (getHeight() - hauteurRessource) / 2;
-
-                // Dessiner l'image de la ressource
-                g.drawImage(imageRessource, x, y, largeurRessource, hauteurRessource, this);
+    // commentaire 
+    @Override
+    public void run() {
+                while(running){
+            try{
+                Thread.sleep(100);
+                SwingUtilities.invokeLater(()-> GrilleDuJeu()); // il faut toujours faire update la carte quand un truc est fais a l'ecran
+                //System.out.println("updates grille");
+            }catch(InterruptedException e){
+                System.out.println("Interrupted");
+                break;
             }
         }
     }
 
-    private void creerGrille() {
-        if (grilleCarte != null) {
-            remove(grilleCarte);
-        }
-        // Création du panneau de grille
-        grilleCarte = new JPanel(new GridLayout(carte.getHauteur(), carte.getLargeur()));
 
-        // Remplissage de la grille
-        for (int i = 0; i < carte.getHauteur(); i++) {
-            for (int j = 0; j < carte.getLargeur(); j++) {
-                Case caseActuelle = carte.getCase(j, i);
-
-                String sol = "herbe_full.jpg";
-                if (caseActuelle == carte.getCaseDepart()) {sol = "herbe_depart.jpg";}
-                String cheminImageFond = "ressources/images/sol/" + sol;
-                String cheminImageRessource = "";
-                if (caseActuelle.estOcupeeParJoeur) {
-                    cheminImageRessource = "ressources/images/joueur/farmer.png";
-                } else if (caseActuelle.estMarche()) {
-                    cheminImageRessource = "ressources/images/batiments/marche.png";
-                } else if (caseActuelle.estOccupee) {
-                    cheminImageRessource = "ressources/images/loot/" + caseActuelle.getRessource().getNom() + ".png";
-                } else if (caseActuelle.estMachine()) {
-                    cheminImageRessource = "ressources/images/batiments/recolteuse.png";
-                }
-                else {
-                    cheminImageRessource = null;
-                }
-
-                // Créer un CasePanel
-                CasePanel casePanel = new CasePanel(cheminImageFond, cheminImageRessource);
-
-                // Ajouter un écouteur d'évènement pour afficher les détails de la case
-                casePanel.addMouseListener(new MouseAdapter() {
-                    @Override
-                    public void mouseClicked(MouseEvent e) {
-                        afficherDetailsCase(caseActuelle);
+    private void GrilleDuJeu(){
+        // le if fait l'update de la carte si elle est deja cree au debut du jeu
+        if(grilleCarte != null){
+            //faire juste l'update
+            for (int i = 0; i < carte.getHauteur(); i++) {
+                for (int j = 0; j < carte.getLargeur(); j++) {
+                    // Get the current case
+                    Case caseActuelle = carte.getCase(j, i);
+                    
+                    // Get the corresponding CasePanel from the grid
+                    CasePanel casePanel = (CasePanel) grilleCarte.getComponent(i * carte.getLargeur() + j);
+        
+                    // Determine the background and resource images
+                    String sol = "herbe_full.jpg";
+                    if (caseActuelle == carte.getCaseDepart()) {sol = "herbe_depart.jpg";}
+                    if (caseActuelle.estUneCaseRessource){sol = "herbe.jpg";}
+                    String cheminImageFond = "ressources/images/sol/" + sol;
+        
+                    String cheminImageRessource = null;
+                    if (caseActuelle.estOcupeeParJoeur) {
+                        cheminImageRessource = "ressources/images/joueur/farmer.png";
+                    } else if (caseActuelle.estMarche()) {
+                        cheminImageRessource = "ressources/images/batiments/marche.png";
+                    } else if (caseActuelle.estOccupee) {
+                        cheminImageRessource = "ressources/images/loot/" + caseActuelle.getRessource().getNom() + ".png";
                     }
-                });
-
-                // Ajouter le JLabel au panneau de grille
-                grilleCarte.add(casePanel);
+        
+                    // Update the images in the CasePanel
+                    casePanel.updateImages(cheminImageFond, cheminImageRessource);
+                }
             }
-        }
 
-        // Ajout de la grille à la fenêtre
-        add(grilleCarte, BorderLayout.CENTER);
+        }
+        // cette parti est responsable de la premiere creation de la grille 
+        else{
+            // Création du panneau de grille
+            grilleCarte = new JPanel(new GridLayout(carte.getHauteur(), carte.getLargeur()));
+            // Remplissage de la grille
+            for (int i = 0; i < carte.getHauteur(); i++) {
+                for (int j = 0; j < carte.getLargeur(); j++) {
+                    Case caseActuelle = carte.getCase(j, i);
+
+                    String sol = "herbe_full.jpg";
+                    if (caseActuelle == carte.getCaseDepart()) {sol = "herbe_depart.jpg";}
+                    if (caseActuelle.estUneCaseRessource){sol = "herbe.jpg";}
+                    String cheminImageFond = "ressources/images/sol/" + sol;
+
+                    String cheminImageRessource = "";
+                    if (caseActuelle.estOcupeeParJoeur) {
+                        cheminImageRessource = "ressources/images/joueur/farmer.png";
+                    } else if (caseActuelle.estMarche()) {
+                        cheminImageRessource = "ressources/images/batiments/marche.png";
+                    } else if (caseActuelle.estOccupee) {
+                        cheminImageRessource = "ressources/images/loot/" + caseActuelle.getRessource().getNom() + ".png";
+                    } else {
+                        cheminImageRessource = null;
+                    }
+
+                    // Créer un CasePanel
+                    CasePanel casePanel = new CasePanel(cheminImageFond, cheminImageRessource);
+
+                    // Ajouter un écouteur d'évènement pour afficher les détails de la case
+                    casePanel.addMouseListener(new MouseAdapter() {
+                        @Override
+                        public void mouseClicked(MouseEvent e) {
+                            afficherDetailsCase(caseActuelle);
+                        }   
+                    });
+
+                    // Ajouter le JLabel au panneau de grille
+                    grilleCarte.add(casePanel);
+                }
+            }
+
+            // Ajout de la grille à la fenêtre
+            add(grilleCarte, BorderLayout.CENTER);
+        }
         revalidate();
         repaint();
-    }
+    }    
+
 
     // Pour le changement de position
     public void deplacerJoueur(KeyEvent e) {
-        boolean moved = false;
-        switch (e.getKeyCode()) {
+        if (!carte.getJoueur().getcanMove()) {
+            return;
+        }
+        else{
+            switch (e.getKeyCode()) {
             case KeyEvent.VK_UP:
                 if (carte.canMove(0, -1)) {
                     carte.changePositionJoueur(0, -1);
-                    moved = true;
                 }
                 break;
-
+    
             case KeyEvent.VK_DOWN:
                 if (carte.canMove(0, 1)) {
                     carte.changePositionJoueur(0, 1);
-                    moved = true;
                 }
                 break;
-
+    
             case KeyEvent.VK_LEFT:
                 if (carte.canMove(-1, 0)) {
                     carte.changePositionJoueur(-1, 0);
-                    moved = true;
                 }
                 break;
-
+    
             case KeyEvent.VK_RIGHT:
                 if (carte.canMove(1, 0)) {
                     carte.changePositionJoueur(1, 0);
-                    moved = true;
                 }
                 break;
-
+    
             default:
                 break;
-        }
-        if (moved) {
-            creerGrille();
+            }
         }
     }
+    
 
     // Méthode pour afficher les détails d'une case (pour les tests)
     private void afficherDetailsCase(Case caseSelectionnee) {
@@ -194,17 +208,45 @@ public class Affichage extends JFrame {
 
         else { // Pour la ressource
             if (caseSelectionnee.estOccupee()) {
-                ressource = "contient " + caseSelectionnee.getRessource().getNom();
+                ressource = "contient" + caseSelectionnee.getRessource().getNom();
 
                 // Bouton de Recolte
                 if (carte.nextJoueur(caseSelectionnee.getX(), caseSelectionnee.getY())) {
                     JButton recolteBouton = new JButton("recolte");
                     recolteBouton.addActionListener(new ActionListener() {
                         public void actionPerformed(ActionEvent e) {
-                            carte.ajoutRessource(caseSelectionnee.ressource);
-                            caseSelectionnee.takeRessource();
-                            dialogueDetails.dispose();
-                            creerGrille();
+                            if(caseSelectionnee.ressource.getTypeRecolte().equals("Laborieurse")){
+                                carte.getJoueur().setCanMove(false);
+                            }
+                            dialogueDetails.dispose();    
+                            Thread waitThread = new Thread(new Runnable(){ 
+                                public void run(){
+                                    while (true) {
+                                        try {
+                                            // POUR LES RESSOURCES LABORIEUSE LE JOUEUR NE PEUX PLUS BOUGER PENDANT 10 SECONDE 
+                                            if(caseSelectionnee.ressource.getTypeRecolte().equals("Laborieurse")){
+                                                Thread.sleep(10000);
+                                                carte.getJoueur().setCanMove(true); // pour que le joueur puisse bouger de nouveau
+                                                carte.ajoutRessource(caseSelectionnee);
+                                                break;
+                                            }
+                                            // POUR LES RESOURCES TEMPORISE LE JOUEUR PEUT CONTINUER DE JOUER MAIS LA RECOLTE SELECTIONNER VA ETRE RECOLTER DANS 10 SECONDE
+                                            else if(caseSelectionnee.ressource.getTypeRecolte().equals("Temporisee")){ 
+                                                Thread.sleep(10000);
+                                                caseSelectionnee.getRessource().setAvailable(true); // pour que la ressource soit recolter apres un certain temps
+                                                carte.ajoutRessource(caseSelectionnee);
+                                                break;
+                                            }
+                                        } catch (Exception e) {
+                                            System.out.println("Interrupted");
+                                            break;
+                                        }
+                                    }
+                                }
+                                
+                            });
+                            waitThread.start();
+                            
                         }
                     });
                     dialogueDetails.add(recolteBouton);
@@ -242,6 +284,7 @@ public class Affichage extends JFrame {
             dialogueDetails.setVisible(true);
         }
     }
+
 
     public void afficherInventaireCraft() {
         JDialog dialogueDetails = new JDialog(this, "InventaireCraft Du Joueur", true);
@@ -495,4 +538,57 @@ public class Affichage extends JFrame {
 
     }
 
+}
+
+// Affichage des images superposées
+class CasePanel extends JPanel {
+    private Image imageDeFond;
+    private Image imageRessource;
+
+    public CasePanel(String cheminImageFond, String cheminImageRessource) {
+        // Charger les images avec ImageIcon
+        this.imageDeFond = new ImageIcon(cheminImageFond).getImage();
+        if (cheminImageRessource != null) {
+            this.imageRessource = new ImageIcon(cheminImageRessource).getImage();
+        }
+        setPreferredSize(new Dimension(50, 50)); // Taille fixe pour chaque case
+    }
+    public void updateImages(String cheminImageFond, String cheminImageRessource) {
+        // Update the background image
+        this.imageDeFond = new ImageIcon(cheminImageFond).getImage();
+    
+        // Update the resource image
+        if (cheminImageRessource != null) {
+            this.imageRessource = new ImageIcon(cheminImageRessource).getImage();
+        } else {
+            this.imageRessource = null;
+        }
+    
+        // Trigger a repaint to display the updated images
+        repaint();
+    }
+    
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+
+        // Dessiner l'image de fond (pleine taille de la case)
+        if (imageDeFond != null) {
+            g.drawImage(imageDeFond, 0, 0, getWidth(), getHeight(), this);
+        }
+
+        // Dessiner l'image de la ressource centrée (si elle existe)
+        if (imageRessource != null) {
+            int largeurRessource = getWidth() / 2; // Taille réduite (50% de la largeur)
+            int hauteurRessource = getHeight() / 2; // Taille réduite (50% de la hauteur)
+
+            // Calcul des coordonnées pour centrer l'image
+            int x = (getWidth() - largeurRessource) / 2;
+            int y = (getHeight() - hauteurRessource) / 2;
+
+            // Dessiner l'image de la ressource
+            g.drawImage(imageRessource, x, y, largeurRessource, hauteurRessource, this);
+        }
+    }
 }
