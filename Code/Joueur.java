@@ -19,7 +19,7 @@ public class Joueur {
     private int argent;
 
     public Joueur(Case caseDepart){
-        this.argent = 0; // En attendant la fonction vendre
+        this.argent = 900; // En attendant la fonction vendre
         this.caseActuelle = caseDepart;
         this.inventaireCraft = new InventaireCraft();
     }
@@ -28,12 +28,27 @@ public class Joueur {
         return argent >= machine.getPrix();
     } 
 
+    public boolean aMachine() {
+        return !(inventaireCraft.getMachine().isEmpty());
+    }
+
+    public boolean aRessource() {
+        return !(inventaireCraft.getRessources().isEmpty());
+    }
+
     public void acheterMachine(Machine machine) throws SoldeInsuffisantException {
         if (canBuy(machine)) {
             argent -= machine.getPrix();
             inventaireCraft.addMachine(machine);
         } else {
             throw new SoldeInsuffisantException("Vous ne pouvez pas acheter cela.");
+        }
+    }
+
+    // Ramasser la machine se trouvant sur la case
+    public void ramasserMachine(Case caseSelec) {
+        if (caseSelec.estMachine() && caseSelec.getMachine() != null) {
+            inventaireCraft.addMachine(caseSelec.retirerMachine());
         }
     }
 
@@ -49,9 +64,23 @@ public class Joueur {
         
     }
 
+    public void poserMachine(Machine machine, Case caseSelec) {
+        caseSelec.poserMachine(machine);
+        inventaireCraft.removeMachine(machine);
+    }
+
     public boolean possedeRessource(Ressource res) {
         for (Ressource r : inventaireCraft.getRessources()) {
             if (r == res) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean possedeMachine(Machine machine) {
+        for (Machine m : inventaireCraft.getMachine()) {
+            if (m == machine) {
                 return true;
             }
         }

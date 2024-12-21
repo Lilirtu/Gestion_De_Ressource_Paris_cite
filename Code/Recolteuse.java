@@ -14,6 +14,11 @@ public class Recolteuse extends Machine {
 
     
 
+    public boolean peutEtrePlacee(Case caseVisee) {
+        return (caseVisee.estOccupee() || caseVisee.estMachine() || caseVisee.estMarche() || caseVisee.estOcupeeParJoeur());
+    }
+
+
     // TODO : Changer les temps de fonctions de la machine
     // Changer de configuration pour les machines polyvalentes
     public void changerConfig(String config) throws ConfigurationInvalideException{

@@ -43,7 +43,7 @@ public class Carte {
         return ListeDesRessource;
     }
 
-    private void genererCarte() {
+    private void genererCarte() throws ConfigurationInvalideException {
         List<Case> casesDispo = new ArrayList<>();
 
         // Collecter toutes les cases dans une liste
@@ -62,6 +62,10 @@ public class Carte {
                     cases[i][j].estOcupeeParJoeur = false;
                     cases[i][j].estOccupee = false;
                     cases[i][j].estMachine = false;
+
+                } else if (i == 2 && j == 2) {
+                    cases[i][j] = new Case(i, j);
+                    cases[i][j].poserMachine(new Recolteuse("basique"));
                 }
                 else{
                     cases[i][j] = new Case(i, j);
@@ -127,6 +131,14 @@ public class Carte {
         cases[newX][newY].estOcupeeParJoeur = true;
     }
 
+    public void poserMachine(int x, int y, Machine machine) {
+        if (!nextJoueur(x, y)) {
+            if (joueur.possedeMachine(machine)) {
+                joueur.poserMachine(machine, cases[x][y]);
+            }
+        }
+    }
+
     public boolean nextJoueur(int x, int y){
         return (cases[x][y].estOccupee || cases[x][y].estMarche() || cases[x][y].estMachine()) && 
             (((y-1 == joueur.getPositionY() && x == joueur.getPositionX() )|| (y+1 == joueur.getPositionY() && x == joueur.getPositionX())|| // en haut en bas
@@ -137,6 +149,17 @@ public class Carte {
         return (cases[x][y].estMarche()) && 
             (((y-1 == joueur.getPositionY() && x == joueur.getPositionX() )|| (y+1 == joueur.getPositionY() && x == joueur.getPositionX())|| // en haut en bas
                 (x-1 == joueur.getPositionX() && y == joueur.getPositionY()) || (x+1 == joueur.getPositionX()) && y == joueur.getPositionY())); // a gauche a droite
+    }
+
+    public boolean nextMachine(int x, int y) {
+        return (cases[x][y].estMachine()) && 
+            (((y-1 == joueur.getPositionY() && x == joueur.getPositionX() )|| (y+1 == joueur.getPositionY() && x == joueur.getPositionX())|| // en haut en bas
+                (x-1 == joueur.getPositionX() && y == joueur.getPositionY()) || (x+1 == joueur.getPositionX()) && y == joueur.getPositionY())); // a gauche a droite
+    }
+
+    // Ramassage d'une machine si le joueur est à une case adjacente
+    public void ramasserMachine(int x, int y) {
+        if (nextMachine(x, y)) {joueur.ramasserMachine(cases[x][y]);}
     }
 
 

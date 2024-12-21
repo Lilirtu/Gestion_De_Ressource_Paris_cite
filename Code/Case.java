@@ -7,6 +7,7 @@ public class Case {
     boolean estMarche;
     boolean estMachine;
     Ressource ressource;
+    private Machine machine;
 
     public Case(int x, int y) {
         this.x = x;
@@ -14,9 +15,25 @@ public class Case {
         this.estOccupee = false;
         this.estOcupeeParJoeur = false;
         this.estMarche = false;
+        this.machine = null;
         this.ressource = null;
 
     }
+
+    public void poserMachine(Machine mach) {
+        this.machine = mach;
+        this.estMachine = true;
+        this.estOccupee = false;
+        this.estOcupeeParJoeur = false;
+        this.estMarche = false;
+    }
+
+    public Machine retirerMachine() {
+        Machine tmp = this.machine;
+        this.machine = null;
+        this.estMachine = false;
+        return tmp;
+    } 
 
     public void setRessource(Ressource ressource) {
         this.estOccupee = true;
@@ -37,5 +54,6 @@ public class Case {
     public boolean estMachine() {return estMachine;}
     public boolean estMarche() {return estMarche;}
     public Ressource getRessource() {return this.ressource;}
+    public Machine getMachine() {return this.machine;}
 
 }
