@@ -7,6 +7,9 @@ public class Case {
     boolean estMarche;
     boolean estMachine;
     Ressource ressource;
+    Thread RessourceThread; // thread qui marche en parallèle avec le thread principal
+    boolean runningRessource; // Pour savoir quand regénérer des ressources
+
     private Machine machine;
 
     public Case(int x, int y) {

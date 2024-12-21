@@ -28,6 +28,14 @@ public class Joueur {
         return argent >= machine.getPrix();
     } 
 
+    public boolean getcanMove() {
+        return canMove;
+    }
+
+    public void setCanMove(boolean b) {
+        this.canMove = b;
+    }
+
     public boolean aMachine() {
         return !(inventaireCraft.getMachine().isEmpty());
     }
