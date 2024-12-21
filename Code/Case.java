@@ -48,9 +48,17 @@ public class Case implements Runnable{
         this.estOccupee = true;
         this.ressource = ressource;
     }
-
+    //a enlever quand les recoltes labo et tempori sont realliser
     public void takeRessource(){
         this.estOccupee = false;
+
+    }
+
+    public void takeRessourceTemporisee(){
+
+    }
+
+    public void takeRessourceLaborieurse(){
 
     }
 
@@ -60,6 +68,8 @@ public class Case implements Runnable{
         }
         this.runningRessource = false; // quand la regeneration est faite on met running en pause pour arreter la regeneration inutile de ressource tt le temps;
     }
+
+
 
     // Getters
     public int getX() {return x;}

@@ -27,6 +27,7 @@ public class Affichage extends JFrame  implements Runnable{
             @Override
             public void keyPressed(java.awt.event.KeyEvent e) {
                 deplacerJoueur(e);
+
             }
         });
         // Dimensionnement et positionnement
@@ -141,43 +142,41 @@ public class Affichage extends JFrame  implements Runnable{
 
     // Pour le changement de position
     public void deplacerJoueur(KeyEvent e) {
-        boolean moved = false;
-        switch (e.getKeyCode()) {
+        if (!carte.getJoueur().getcanMove()) {
+            return;
+        }
+        else{
+            switch (e.getKeyCode()) {
             case KeyEvent.VK_UP:
                 if (carte.canMove(0, -1)) {
                     carte.changePositionJoueur(0, -1);
-                    moved = true;
                 }
                 break;
-
+    
             case KeyEvent.VK_DOWN:
                 if (carte.canMove(0, 1)) {
                     carte.changePositionJoueur(0, 1);
-                    moved = true;
                 }
                 break;
-
+    
             case KeyEvent.VK_LEFT:
                 if (carte.canMove(-1, 0)) {
                     carte.changePositionJoueur(-1, 0);
-                    moved = true;
                 }
                 break;
-
+    
             case KeyEvent.VK_RIGHT:
                 if (carte.canMove(1, 0)) {
                     carte.changePositionJoueur(1, 0);
-                    moved = true;
                 }
                 break;
-
+    
             default:
                 break;
-        }
-        if (moved) {
-            System.out.println("moved");
+            }
         }
     }
+    
 
     // Méthode pour afficher les détails d'une case (pour les tests)
     private void afficherDetailsCase(Case caseSelectionnee) {
@@ -204,11 +203,38 @@ public class Affichage extends JFrame  implements Runnable{
                     JButton recolteBouton = new JButton("recolte");
                     recolteBouton.addActionListener(new ActionListener() {
                         public void actionPerformed(ActionEvent e) {
-                            carte.ajoutRessource(caseSelectionnee.ressource);
-                            caseSelectionnee.takeRessource();
-                            caseSelectionnee.startThread(); // on commence le thread de regeneration de ressource 
-                            caseSelectionnee.runningRessource = true; // le running de la ressource est true pour commencer la regeneration
-                            dialogueDetails.dispose();
+                            if(caseSelectionnee.ressource.getTypeRecolte().equals("Laborieurse")){
+                                carte.getJoueur().setCanMove(false);
+                            }
+                            dialogueDetails.dispose();    
+                            Thread waitThread = new Thread(new Runnable(){ 
+                                public void run(){
+                                    while (true) {
+                                        try {
+                                            // POUR LES RESSOURCES LABORIEUSE LE JOUEUR NE PEUX PLUS BOUGER PENDANT 10 SECONDE 
+                                            if(caseSelectionnee.ressource.getTypeRecolte().equals("Laborieurse")){
+                                                Thread.sleep(10000);
+                                                carte.getJoueur().setCanMove(true); // pour que le joueur puisse bouger de nouveau
+                                                carte.ajoutRessource(caseSelectionnee);
+                                                break;
+                                            }
+                                            // POUR LES RESOURCES TEMPORISE LE JOUEUR PEUT CONTINUER DE JOUER MAIS LA RECOLTE SELECTIONNER VA ETRE RECOLTER DANS 10 SECONDE
+                                            else if(caseSelectionnee.ressource.getTypeRecolte().equals("Temporisee")){ 
+                                                Thread.sleep(10000);
+                                                caseSelectionnee.getRessource().setAvailable(true); // pour que la ressource soit recolter apres un certain temps
+                                                carte.ajoutRessource(caseSelectionnee);
+                                                break;
+                                            }
+                                        } catch (Exception e) {
+                                            System.out.println("Interrupted");
+                                            break;
+                                        }
+                                    }
+                                }
+                                
+                            });
+                            waitThread.start();
+                            
                         }
                     });
                     dialogueDetails.add(recolteBouton);
@@ -234,6 +260,7 @@ public class Affichage extends JFrame  implements Runnable{
             dialogueDetails.setVisible(true);
         }
     }
+
 
     public void afficherInventaireCraft() {
         JDialog dialogueDetails = new JDialog(this, "InventaireCraft Du Joueur", true);
