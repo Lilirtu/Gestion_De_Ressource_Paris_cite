@@ -8,6 +8,7 @@ public class Case implements Runnable{
     boolean estMarche;
     boolean estMachine;
     boolean estUneCaseRessource; // pour savoir si la cases est une case qui genere des ressource 
+    boolean estExit;
     Ressource ressource;
     Thread RessourceThread; // thread qui marche en parallèle avec le thread principal
     boolean runningRessource; // Pour savoir quand regénérer des ressources
@@ -21,6 +22,7 @@ public class Case implements Runnable{
         this.estOcupeeParJoeur = false;
         this.estUneCaseRessource = false;
         this.estMarche = false;
+        this.estExit = false;
         this.machine = null;
         this.ressource = null;
         this.runningRessource = false;
@@ -72,14 +74,6 @@ public class Case implements Runnable{
 
     }
 
-    public void takeRessourceTemporisee(){
-
-    }
-
-    public void takeRessourceLaborieurse(){
-
-    }
-
     public void regenererUneRessource(){
         if(this.estUneCaseRessource && !this.estOccupee){
             this.setRessource(this.ressource);
@@ -94,8 +88,10 @@ public class Case implements Runnable{
     public int getY() {return y;}
     public boolean estOccupee() {return estOccupee;}
     public boolean estOcupeeParJoeur(){return estOcupeeParJoeur;}
+    public boolean estUneCaseRessource(){return estUneCaseRessource;}
     public boolean estMachine() {return estMachine;}
     public boolean estMarche() {return estMarche;}
+    public boolean estExit() {return estExit;}
     public Ressource getRessource() {return this.ressource;}
     public Machine getMachine() {return this.machine;}
 

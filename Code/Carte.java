@@ -11,6 +11,7 @@ public class Carte {
     private final int hauteur;
     private Case[][] cases;
     private final Case caseDepart;
+    private final Case Exit;
     private final Marche marche;
     private Joueur joueur;
     private List<Ressource> ListeDesRessource;
@@ -24,13 +25,13 @@ public class Carte {
 
         // Mettre la case de départ sur une case random de l'extrêmité gauche de la carte
         int min = 0;
-        int max = h;
+        int max = h-1;
         Random random = new Random();
         int valueDepart = random.nextInt(max + min) + min;
         int valueMarche = random.nextInt(max + min) + min;
         caseDepart = new Case(0, valueDepart); // Case de départ forcément sur la première colonne
         marche.setCaseMarche(new Case(l-1, valueMarche)); // Le marché est forcément sur la dernière colonne
-
+        this.Exit = new Case(this.largeur-1, this.hauteur-1);
         genererCarte();
     }
 
@@ -71,6 +72,15 @@ public class Carte {
                     cases[i][j] = new Case(i, j);
                     cases[i][j].poserMachine(new Recolteuse("basique"));
                 }
+                else if(i == this.largeur-1 && j == this.hauteur-1){
+                    cases[i][j] = new Case(i,j);
+                    cases[i][j].estExit= true;
+                    cases[i][j].estOcupeeParJoeur = false;
+                    cases[i][j].estOccupee = false;
+                    cases[i][j].estUneCaseRessource = false;
+                    cases[i][j].estMarche = false;
+                    cases[i][j].estMachine = false;
+                }
                 else{
                     cases[i][j] = new Case(i, j);
                     casesDispo.add(cases[i][j]);
@@ -90,7 +100,7 @@ public class Carte {
         // Remplir les autres cases aléatoirement
         Random random = new Random();
         for (Case uneCase : casesDispo) {
-            if (random.nextDouble() < 0.2) { // 20% de chance d'avoir une ressource sur la case
+            if (random.nextDouble() < 0.1) { // 20% de chance d'avoir une ressource sur la case 
                 // 50% de chance que ça soit un minerai
                 if (random.nextBoolean()) {
                     if (random.nextDouble() < 0.1) { // 10% de chance pour du diamant
@@ -121,7 +131,7 @@ public class Carte {
         int newXJoueur = joueur.getPositionX()+x;
         int newYJoueur = joueur.getPositionY()+y;
         return inCarte(newXJoueur,newYJoueur) && cases[newXJoueur][newYJoueur].estOccupee != true && 
-        !cases[newXJoueur][newYJoueur].estMarche() && !cases[newXJoueur][newYJoueur].estMachine();
+        !cases[newXJoueur][newYJoueur].estMarche() && !cases[newXJoueur][newYJoueur].estMachine() && !cases[newXJoueur][newYJoueur].estExit();
     }
 
     public void changePositionJoueur(int x, int y){
@@ -159,6 +169,57 @@ public class Carte {
         return (cases[x][y].estMachine()) && 
             (((y-1 == joueur.getPositionY() && x == joueur.getPositionX() )|| (y+1 == joueur.getPositionY() && x == joueur.getPositionX())|| // en haut en bas
                 (x-1 == joueur.getPositionX() && y == joueur.getPositionY()) || (x+1 == joueur.getPositionX()) && y == joueur.getPositionY())); // a gauche a droite
+    }
+
+    //Pour verifier si on peut mettre une machine sur une cases
+    public boolean nextRessource(int x, int y){
+        if(x==0){
+            if(y==0){
+                return cases[x+1][y].estUneCaseRessource() || cases[x][y+1].estUneCaseRessource();
+            }
+            else if(y!=0 && y!= this.hauteur-1){
+                return cases[x][y-1].estUneCaseRessource() || cases[x][y+1].estUneCaseRessource() || cases[x+1][y].estUneCaseRessource();
+            }
+            else{
+                return cases[x][y-1].estUneCaseRessource() || cases[x+1][y].estUneCaseRessource();
+            }
+        }
+        else if(y == 0){
+            if(x==this.largeur-1){
+                return cases[x-1][y].estUneCaseRessource() || cases[x][y+1].estUneCaseRessource();
+            }
+            else if(x!=0 && x!=this.largeur-1){
+                return cases[x-1][y].estUneCaseRessource() || cases[x+1][y].estUneCaseRessource() || cases[x][y+1].estUneCaseRessource();
+            }
+            else{
+                return cases[x-1][y].estUneCaseRessource() || cases[x][y+1].estUneCaseRessource();
+            }
+        }
+        else if(y == this.hauteur-1){
+            if(x == this.largeur-1){
+                return cases[x][y-1].estUneCaseRessource() || cases[x-1][y].estUneCaseRessource();
+            }
+            else if(x!=0){
+                return cases[x-1][y].estUneCaseRessource() || cases[x+1][y].estUneCaseRessource() || cases[x][y-1].estUneCaseRessource(); 
+            }
+            else{
+                return cases[x][y-1].estUneCaseRessource() || cases[x+1][y].estUneCaseRessource();
+            }
+        }
+        else if(x == this.largeur-1){
+            if(y==0){
+                return cases[x-1][y].estUneCaseRessource() || cases[x][y+1].estUneCaseRessource();
+            }
+            else if(y==this.hauteur-1){
+                return cases[x][y-1].estUneCaseRessource() || cases[x-1][y].estUneCaseRessource();
+            }
+            else{
+                return cases[x-1][y].estUneCaseRessource() || cases[x][y+1].estUneCaseRessource() || cases[x][y-1].estUneCaseRessource();
+            }
+        }
+        else{
+            return cases[x-1][y].estUneCaseRessource() || cases[x+1][y].estUneCaseRessource() || cases[x][y+1].estUneCaseRessource() || cases[x][y-1].estUneCaseRessource();
+        }
     }
 
     // Ramassage d'une machine si le joueur est à une case adjacente

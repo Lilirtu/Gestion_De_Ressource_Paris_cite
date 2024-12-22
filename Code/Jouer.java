@@ -14,7 +14,7 @@ public class Jouer extends JFrame{
     public static void main(String[] args) throws ConfigurationInvalideException {
 
         JFrame MenuPrincipale = new JFrame("Gesttion De Ressource");
-        MenuPrincipale.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        MenuPrincipale.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         MenuPrincipale.setSize(500, 500);
         MenuPrincipale.setLocationRelativeTo(null);
 

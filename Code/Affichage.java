@@ -1,7 +1,6 @@
 import java.awt.*;
 import java.awt.event.*;
 import javax.swing.*;
-import javax.swing.text.Caret;
 
 public class Affichage extends JFrame  implements Runnable{
     private Carte carte;
@@ -15,7 +14,7 @@ public class Affichage extends JFrame  implements Runnable{
 
         // Configuration de la fenêtre
         setTitle("Gestion de ressources");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
 
         // Création du panneau principal
         setLayout(new BorderLayout());
@@ -87,6 +86,9 @@ public class Affichage extends JFrame  implements Runnable{
                     } else if (caseActuelle.estMachine()) {
                         cheminImageRessource = "ressources/images/batiments/" + caseActuelle.getMachine().getNom() + ".png";
                     }
+                    else if(caseActuelle.estExit()){
+                        cheminImageRessource = "ressources/images/batiments/exit.png";
+                    }
         
                     // Update the images in the CasePanel
                     casePanel.updateImages(cheminImageFond, cheminImageRessource);
@@ -117,6 +119,9 @@ public class Affichage extends JFrame  implements Runnable{
                         cheminImageRessource = "ressources/images/loot/" + caseActuelle.getRessource().getNom() + ".png";
                     } else if (caseActuelle.estMachine()) {
                         cheminImageRessource = "ressources/images/batiments/" + caseActuelle.getMachine().getNom() + ".png";
+                    }
+                    else if(caseActuelle.estExit()){
+                        cheminImageRessource = "ressources/images/batiments/exit.png";
                     }
                     else {
                         cheminImageRessource = null;
@@ -193,9 +198,7 @@ public class Affichage extends JFrame  implements Runnable{
         dialogueDetails.setLayout(new GridLayout(0, 1));
 
         // Pour Inventaire du Joueur !!!!!!!!!!!!! revoir comment revenir a la ligne
-        if (caseSelectionnee.estOcupeeParJoeur()) {
-            afficherInventaireCraft();
-        }
+        if (caseSelectionnee.estOcupeeParJoeur()) { afficherInventaireCraft(); }
 
         // Afficher ce que le marché a à vendre
         else if (caseSelectionnee.estMarche() && carte.nextJoueur(caseSelectionnee.getX(), caseSelectionnee.getY())) {afficherChoixAchatVente();}
@@ -209,6 +212,9 @@ public class Affichage extends JFrame  implements Runnable{
             dialogueDetails.pack();
             dialogueDetails.setLocationRelativeTo(this);
             dialogueDetails.setVisible(true);
+        }
+        else if(caseSelectionnee.estExit()){
+            afficherExit();
         }
 
         else { // Pour la ressource
@@ -257,13 +263,13 @@ public class Affichage extends JFrame  implements Runnable{
                     dialogueDetails.add(recolteBouton);
                 }
             } else {
-                if (carte.getJoueur().aMachine()) {
+                if (carte.getJoueur().aMachine() && carte.nextRessource(caseSelectionnee.getX(), caseSelectionnee.getY())) {
                     JButton poser = new JButton("poser une machine");
                     poser.addActionListener(new ActionListener() {
                         public void actionPerformed(ActionEvent e) {
                             dialogueDetails.dispose();
                             afficherInventaireMachine(caseSelectionnee.getX(), caseSelectionnee.getY());
-                            GrilleDuJeu();
+                            //GrilleDuJeu();
                         }
                     });
                     dialogueDetails.add(poser);
@@ -288,6 +294,40 @@ public class Affichage extends JFrame  implements Runnable{
             dialogueDetails.setLocationRelativeTo(this);
             dialogueDetails.setVisible(true);
         }
+    }
+
+    public void afficherExit(){
+        JDialog exit = new JDialog(this,"Exit",true);
+        exit.setPreferredSize(new Dimension(100,100));
+        exit.setLayout(new GridLayout(0, 1));
+
+        JPanel Bouton = new JPanel();
+
+        JButton quitter = new JButton("Exit");
+        quitter.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                System.exit(0);
+            }
+            
+        });
+        Bouton.add(quitter);
+
+        JButton Sauvegarder = new JButton("Sauvegarder");
+        quitter.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                //A faire quand sauvegarde est fait
+            }
+            
+        });
+        Bouton.add(Sauvegarder);
+        
+        exit.pack();
+        exit.add(Bouton);
+        exit.setLocationRelativeTo(this);
+        exit.setVisible(true);
+
     }
 
 
@@ -385,7 +425,6 @@ public class Affichage extends JFrame  implements Runnable{
         dialogueDetails.setLocationRelativeTo(this);
         dialogueDetails.setVisible(true);
     }
-
     public void afficherMarcheAVendreVente() {
         // Vérifier si le joueur a des ressources à vendre
         if (carte.getJoueur().getInventaireRessources().isEmpty()) {
@@ -485,9 +524,14 @@ public class Affichage extends JFrame  implements Runnable{
 
     public void afficherChoixAchatVente() {
         JDialog dialogueChoix = new JDialog(this, "Choix d'Action", true);
-        dialogueChoix.setLayout(new FlowLayout());
+        dialogueChoix.setLayout(new BorderLayout());
         dialogueChoix.setSize(300, 100);
         dialogueChoix.setLocationRelativeTo(this);
+
+        //Somme d'argent du joueur 
+        JLabel SommeArgent = new JLabel("Vous possedez: " + carte.getJoueur().getArgent(),JLabel.CENTER);
+
+        JPanel PanelBoutton = new JPanel(new FlowLayout(FlowLayout.CENTER,10,10));
     
         // Bouton pour l'achat
         JButton btnAcheter = new JButton("Acheter");
@@ -508,9 +552,14 @@ public class Affichage extends JFrame  implements Runnable{
                 afficherMarcheAVendreVente(); // Affiche la fenêtre de vente
             }
         });
-    
-        dialogueChoix.add(btnAcheter);
-        dialogueChoix.add(btnVendre);
+
+        //Ajout des bouttons dans leur panel
+        PanelBoutton.add(btnVendre);
+        PanelBoutton.add(btnAcheter);
+
+        //Ajout du Label et des Boutons
+        dialogueChoix.add(SommeArgent, BorderLayout.NORTH);
+        dialogueChoix.add(PanelBoutton, BorderLayout.CENTER);
         dialogueChoix.setVisible(true);
     }
 
