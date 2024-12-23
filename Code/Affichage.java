@@ -204,9 +204,7 @@ public class Affichage extends JFrame  implements Runnable{
         else if (caseSelectionnee.estMarche() && carte.nextJoueur(caseSelectionnee.getX(), caseSelectionnee.getY())) {afficherChoixAchatVente();}
 
         else if (caseSelectionnee.estMachine()) {
-            ressource = "contient " + caseSelectionnee.getMachine().getNom() + " de type : " + caseSelectionnee.getMachine().getConfig();
-            dialogueDetails.add(new JLabel(
-                "Position : (" + caseSelectionnee.getX() + ", " + caseSelectionnee.getY() + ") " + ressource));
+            afficherEcranMachine(caseSelectionnee.getMachine());
 
             // Dimensionnement et affichage
             dialogueDetails.pack();
@@ -269,7 +267,6 @@ public class Affichage extends JFrame  implements Runnable{
                         public void actionPerformed(ActionEvent e) {
                             dialogueDetails.dispose();
                             afficherInventaireMachine(caseSelectionnee.getX(), caseSelectionnee.getY());
-                            //GrilleDuJeu();
                         }
                     });
                     dialogueDetails.add(poser);
@@ -503,9 +500,8 @@ public class Affichage extends JFrame  implements Runnable{
             btnPoser.addActionListener(new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent e) {
-                    carte.poserMachine(x, y, machine);
                     dialogueDetails.dispose();
-                    GrilleDuJeu();
+                   afficherConfigurationMachine(x,y,machine); // des qu'on veut pose la machine elle doit etre configurer et apres elle sera poser
                 }
             }
             );
@@ -520,6 +516,44 @@ public class Affichage extends JFrame  implements Runnable{
         dialogueDetails.pack();
         dialogueDetails.setLocationRelativeTo(this);
         dialogueDetails.setVisible(true);
+    }
+
+    public void afficherConfigurationMachine(int x, int y, Machine machine){
+        JDialog configration = new JDialog(this,"Configurer la machine", true);
+        configration.setLayout(new GridLayout(2,1));
+        configration.setPreferredSize(new Dimension(100,200));
+        configration.setLocationRelativeTo(this);
+        configration.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+
+        JScrollPane scrollPane;
+
+        JList<Case> list = new JList<>(carte.casesRessourceAdj(x,y).toArray(new Case[0]));
+        list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        scrollPane = new JScrollPane(list);
+        configration.add(scrollPane);
+
+        JButton btnValider = new JButton("Valider");
+        btnValider.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                Case selectedCase = list.getSelectedValue();
+                if (selectedCase != null) {
+                    JOptionPane.showMessageDialog(configration, "Vous avez choisi : " + selectedCase.getRessource().getNom());
+                    carte.poserMachine(x, y, machine);
+                    System.out.println("poser");
+                    machine.configCasesRessource(selectedCase);
+                    // Continuez en fonction de l'objet sélectionné
+                    configration.dispose();
+                } else {
+                    JOptionPane.showMessageDialog(configration, "Veuillez sélectionner une ressource!");
+                }
+            }
+        });
+        configration.pack();
+        configration.add(btnValider,BorderLayout.SOUTH);
+        configration.setVisible(true);
+
+
     }
 
     public void afficherChoixAchatVente() {
@@ -561,6 +595,35 @@ public class Affichage extends JFrame  implements Runnable{
         dialogueChoix.add(SommeArgent, BorderLayout.NORTH);
         dialogueChoix.add(PanelBoutton, BorderLayout.CENTER);
         dialogueChoix.setVisible(true);
+    }
+
+    public void afficherEcranMachine(Machine mach){
+        JDialog ecran = new JDialog(this,"ecranMachine",true);
+        ecran.setLayout(new GridLayout(3,1));
+        ecran.setSize(300, 100);
+        ecran.setLocationRelativeTo(this);
+        ecran.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+
+        JLabel typeMachine = new JLabel("contient " + mach.getNom() + " de type : " + mach.getConfig());
+        JLabel stockActuelle = new JLabel("Le stock actuelle de la machine est: " + mach.getStockActuelle());
+        ecran.add(typeMachine);
+        ecran.add(stockActuelle);
+        
+        if(mach.stockMaxAttein()){
+            JButton prendreStock = new JButton("Prendre Stock");
+            prendreStock.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                carte.getJoueur().prendreStock(mach);
+                ecran.dispose();
+                
+            }
+        });
+        ecran.add(prendreStock);
+    }
+        ecran.pack();
+        ecran.setVisible(true);
+
     }
 
 

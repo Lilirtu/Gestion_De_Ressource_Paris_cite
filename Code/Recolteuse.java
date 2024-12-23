@@ -6,7 +6,6 @@ class ConfigurationInvalideException extends Exception {
 }
 
 public class Recolteuse extends Machine {
-    
     public Recolteuse(String config) throws ConfigurationInvalideException {
         super("recolteuse", config, new InventaireCraft(), prixConfig(config), stockConfig(config));
     }
@@ -51,9 +50,9 @@ public class Recolteuse extends Machine {
 
         // On ne peut pas passer à une machine si elle possède un stock trop élevé par rapport à son stockMax
         // (Exemple : passer d'une config xl avec un stockActuel à 40 à une config basique avec un stockMax à 25 est impossible)
-        if (config.equals("rapide") && this.stockActuel()  > 15) {
+        if (config.equals("rapide") && this.getStockActuelle()> 15) {
             return false;
-        } else if ((config.equals("basique") || config.equals("fragile")) && this.stockActuel() > 25) {
+        } else if ((config.equals("basique") || config.equals("fragile")) && this.getStockActuelle() > 25) {
             return false;
         }
         else if (!config.equals("xl")) {
@@ -96,7 +95,7 @@ public class Recolteuse extends Machine {
 
         switch (config.toLowerCase()) {
             case "basique":
-                return 25;
+                return 3;
             case "rapide":
                 return 15;
             case "xl":

@@ -97,6 +97,15 @@ public class Joueur {
         return false;
     }
 
+    public void prendreStock(Machine mach){
+        for(int i=0; i<mach.getStockActuelle(); i++){
+            this.inventaireCraft.addRessource(mach.getCasesRessource().ressource);
+        }
+        mach.removeStock();
+        mach.setRunning(true);
+        mach.startThread();
+    }
+
     //Getter 
     public Case getCaseActuelle() {return caseActuelle;}
     public int getPositionX() {return caseActuelle.getX();}

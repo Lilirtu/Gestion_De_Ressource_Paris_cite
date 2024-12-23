@@ -3,8 +3,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
-import javax.swing.JDialog;
-
 
 public class Carte {
     private final int largeur;
@@ -67,11 +65,7 @@ public class Carte {
                     cases[i][j].estOccupee = false;
                     cases[i][j].estUneCaseRessource = false;
                     cases[i][j].estMachine = false;
-
-                } else if (i == 2 && j == 2) {
-                    cases[i][j] = new Case(i, j);
-                    cases[i][j].poserMachine(new Recolteuse("basique"));
-                }
+                }    
                 else if(i == this.largeur-1 && j == this.hauteur-1){
                     cases[i][j] = new Case(i,j);
                     cases[i][j].estExit= true;
@@ -170,6 +164,142 @@ public class Carte {
             (((y-1 == joueur.getPositionY() && x == joueur.getPositionX() )|| (y+1 == joueur.getPositionY() && x == joueur.getPositionX())|| // en haut en bas
                 (x-1 == joueur.getPositionX() && y == joueur.getPositionY()) || (x+1 == joueur.getPositionX()) && y == joueur.getPositionY())); // a gauche a droite
     }
+
+    //Pour avoir la liste des cases qui possede une ressource
+    public List<Case> casesRessourceAdj(int x, int y){
+        List<Case> list = new ArrayList<>();
+        if(x==0){
+            if(y==0){
+                if(cases[x+1][y].estUneCaseRessource()){
+                    list.add(cases[x+1][y]);
+                } 
+                if(cases[x][y+1].estUneCaseRessource()){
+                    list.add(cases[x][y+1]);
+                }
+            }
+            else if(y!=0 && y!= this.hauteur-1){
+                if(cases[x][y-1].estUneCaseRessource()){
+                    list.add(cases[x][y-1]);
+                }
+                if(cases[x][y+1].estUneCaseRessource()){
+                    list.add(cases[x][y+1]);
+                }
+                if(cases[x+1][y].estUneCaseRessource()){
+                    list.add(cases[x+1][y]);
+                }
+            }
+            else{
+                if(cases[x][y-1].estUneCaseRessource()){
+                    list.add(cases[x][y-1]);
+                } 
+                if(cases[x+1][y].estUneCaseRessource()){
+                    list.add(cases[x+1][y]);
+                }
+            }
+        }
+        else if(y == 0){
+            if(x==this.largeur-1){
+                if(cases[x-1][y].estUneCaseRessource()){
+                    list.add(cases[x-1][y]);
+                }
+                if(cases[x][y+1].estUneCaseRessource()){
+                    list.add(cases[x][y+1]);
+                }
+            }
+            else if(x!=0 && x!=this.largeur-1){
+                if(cases[x-1][y].estUneCaseRessource()){
+                    list.add(cases[x-1][y]);
+                } if(cases[x+1][y].estUneCaseRessource()){
+                    list.add(cases[x+1][y]);
+                }
+                if(cases[x][y+1].estUneCaseRessource()){
+                    list.add(cases[x][y+1]);
+                }
+            }
+            else{
+                if(cases[x-1][y].estUneCaseRessource()){
+                    list.add(cases[x-1][y]);
+                } 
+                if(cases[x][y+1].estUneCaseRessource()){
+                    list.add(cases[x][y+1]);
+                }
+            }
+        }
+        else if(y == this.hauteur-1){
+            if(x == this.largeur-1){
+                if (cases[x][y-1].estUneCaseRessource()){
+                    list.add(cases[x][y-1]);
+                }
+                if(cases[x-1][y].estUneCaseRessource()){
+                    list.add(cases[x-1][y]);
+                }
+            }
+            else if(x!=0){
+                if(cases[x-1][y].estUneCaseRessource()){
+                    list.add(cases[x-1][y]);
+                }
+                if(cases[x+1][y].estUneCaseRessource()){
+                    list.add(cases[x+1][y]);
+                }
+                if(cases[x][y-1].estUneCaseRessource()){
+                    list.add(cases[x][y-1]);
+                } 
+            }
+            else{
+                if(cases[x][y-1].estUneCaseRessource()){
+                    list.add(cases[x][y-1]);
+                }
+                if(cases[x+1][y].estUneCaseRessource()){
+                    list.add(cases[x+1][y]);
+                }
+            }
+        }
+        else if(x == this.largeur-1){
+            if(y==0){
+                if(cases[x-1][y].estUneCaseRessource()){
+                    list.add(cases[x-1][y]);
+                }
+                if(cases[x][y+1].estUneCaseRessource()){
+                    list.add(cases[x][y+1]);
+                }
+            }
+            else if(y==this.hauteur-1){
+                if(cases[x][y-1].estUneCaseRessource()){
+                    list.add(cases[x][y-1]);
+                }
+                if(cases[x-1][y].estUneCaseRessource()){
+                    list.add(cases[x-1][y]);
+                }
+            }
+            else{
+                if(cases[x-1][y].estUneCaseRessource()){
+                    list.add(cases[x-1][y]);
+                }
+                if(cases[x][y+1].estUneCaseRessource()){
+                    list.add(cases[x][y+1]);
+                }
+                if(cases[x][y-1].estUneCaseRessource()){
+                    list.add(cases[x][y-1]);
+                }
+            }
+        }
+        else{
+            if(cases[x-1][y].estUneCaseRessource()){
+                list.add(cases[x-1][y]);
+            }
+            if(cases[x+1][y].estUneCaseRessource()){
+                list.add(cases[x+1][y]);
+            }
+            if(cases[x][y+1].estUneCaseRessource()){
+                list.add(cases[x][y+1]);
+            }
+            if(cases[x][y-1].estUneCaseRessource()){
+                list.add(cases[x][y-1]);
+            }
+        }
+        return list;
+    }
+
 
     //Pour verifier si on peut mettre une machine sur une cases
     public boolean nextRessource(int x, int y){
