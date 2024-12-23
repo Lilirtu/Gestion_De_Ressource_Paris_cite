@@ -540,7 +540,6 @@ public class Affichage extends JFrame  implements Runnable{
                 if (selectedCase != null) {
                     JOptionPane.showMessageDialog(configration, "Vous avez choisi : " + selectedCase.getRessource().getNom());
                     carte.poserMachine(x, y, machine);
-                    System.out.println("poser");
                     machine.configCasesRessource(selectedCase);
                     // Continuez en fonction de l'objet sélectionné
                     configration.dispose();

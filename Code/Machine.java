@@ -29,8 +29,6 @@ public class Machine implements Runnable{
     }
 
     public void startThread(){
-        System.out.println("started");
-        System.out.println(this.stockMax);
         MachineThread = new Thread(this);
         MachineThread.start();
     }
@@ -93,7 +91,6 @@ public class Machine implements Runnable{
         Random random = new Random();
         if (random.nextDouble() < 0.2) { // 20% de chance que la machine se casse
             this.estCassee = true;
-            System.out.println("est casse");
         }
     }
 
@@ -116,7 +113,6 @@ public class Machine implements Runnable{
     public void continuer(){
         if(stockMaxAttein()){
             this.runningMachine = false;
-            System.out.println("prendre stock");
         }
     }
 
@@ -134,7 +130,6 @@ public class Machine implements Runnable{
     public void setRunning(boolean b){this.runningMachine = b;}
     public void removeStock(){this.stockActuel=0;}
     public void configCasesRessource(Case cases){
-        System.out.println("congigurer");
         this.casesRessource = cases;
     }
 }

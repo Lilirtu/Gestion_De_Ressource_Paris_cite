@@ -95,7 +95,7 @@ public class Recolteuse extends Machine {
 
         switch (config.toLowerCase()) {
             case "basique":
-                return 3;
+                return 25;
             case "rapide":
                 return 15;
             case "xl":
