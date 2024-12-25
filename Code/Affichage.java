@@ -619,7 +619,19 @@ public class Affichage extends JFrame  implements Runnable{
             }
         });
         ecran.add(prendreStock);
-    }
+        }
+
+        if (mach.getEstCasse()){
+            JButton coupDePier = new JButton("Donner Un Coup De Pier");
+            coupDePier.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                   mach.doneerCoupDePier();
+                   ecran.dispose();
+                }
+            });
+            ecran.add(coupDePier,BorderLayout.AFTER_LAST_LINE);
+        }
         ecran.pack();
         ecran.setVisible(true);
 

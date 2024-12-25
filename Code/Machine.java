@@ -116,6 +116,12 @@ public class Machine implements Runnable{
         }
     }
 
+    public void doneerCoupDePier(){
+        this.estCassee = false;
+        this.runningMachine  = true;
+        this.startThread();
+    }
+
     // Getters
     public String getNom() {return nom;}
     public String getConfig() {return this.typeConfig;}
@@ -124,6 +130,7 @@ public class Machine implements Runnable{
     public int getStockMax() {return stockMax;}
     public int getStockActuelle(){return stockActuel;}
     public Case getCasesRessource(){return this.casesRessource;}
+    public boolean getEstCasse(){return this.estCassee;}
 
     // Setters
     public void setStockMax(int max) {stockMax = max;}
