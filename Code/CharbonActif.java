@@ -4,7 +4,7 @@ import java.util.List;
 public class CharbonActif extends Recette{
 
     public CharbonActif(){
-        super("CharbonActif", ingredient(), 90, 40000);
+        super("CharbonActif", ingredient(), 90, 0,"Instantane");
     }
 
     public static List<Ingredient<Ressource,Integer>> ingredient(){

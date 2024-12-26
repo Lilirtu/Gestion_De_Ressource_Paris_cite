@@ -4,7 +4,7 @@ import java.util.List;
 public class Couronne extends Recette{
 
     public Couronne(){
-        super("Couronne", ingredient(), 250, 150000);
+        super("Couronne", ingredient(), 250, 15000,"Temporise");
     }
 
     public static List<Ingredient<Ressource,Integer>> ingredient(){

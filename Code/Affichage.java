@@ -328,7 +328,6 @@ public class Affichage extends JFrame  implements Runnable{
     }
 
     public void afficherInventaireCraft() {
-        Affichage aff = this;
         JDialog dialogueDetails = new JDialog(this, "InventaireCraft Du Joueur", true);
         dialogueDetails.setLayout(new GridLayout(2, 1)); // Deux JPanels en dessous l'un de l'autre
         dialogueDetails.setPreferredSize(new Dimension(500, 500)); // Dimension de la dialogue
@@ -374,6 +373,32 @@ public class Affichage extends JFrame  implements Runnable{
                             "preparation reusitte", 
                             JOptionPane.INFORMATION_MESSAGE);
                             dialogueDetails.dispose();
+                            
+                            Thread waitThread = new Thread(new Runnable(){ 
+                                public void run(){
+                                    while (true) {
+                                        try {
+                                            // POUR LES RECETTE TEMPORISE LE RECETTE SERA PRESENTE APRES UN TEMPS UNIQUE A CHAQUE RECETTE
+                                            if(rec.getTypeRecettes().equals("Temporise")){
+                                                Thread.sleep(rec.getTempsDePreparation());
+                                                carte.getJoueur().getInventaireCraft().addRecette(rec);
+                                                break;
+                                            }
+                                            // POUR LES RESOURCES INSTANTANEE LA RECETTE EST DISPONIBLE IMMEDIATEMENT
+                                            else{
+                                                carte.getJoueur().getInventaireCraft().addRecette(rec);
+                                                break;
+                                            }
+                                        } catch (Exception e) {
+                                            System.out.println("Interrupted");
+                                            break;
+                                        }
+                                    }
+                                }
+                                
+                            });
+                            waitThread.start();
+                            
                         afficherInventaireCraft();
                     } catch (IngredientIncomplet e1) {
                         JOptionPane.showMessageDialog(dialogueDetails,
@@ -462,8 +487,8 @@ public class Affichage extends JFrame  implements Runnable{
     
     public void afficherMarcheAVendreVente() {
         // Vérifier si le joueur a des ressources à vendre
-        if (carte.getJoueur().getInventaireRessources().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Vous n'avez aucune ressource à vendre", "Aucune ressource",
+        if (carte.getJoueur().getInventaireRessources().isEmpty() && carte.getJoueur().getInventaireCraft().getRecettes().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Vous n'avez aucune ressource ou recette à vendre", "Aucune ressource",
             JOptionPane.INFORMATION_MESSAGE);
             return; // Ferme la méthode sans afficher la fenêtre
         }
@@ -500,6 +525,32 @@ public class Affichage extends JFrame  implements Runnable{
             ligneRessource.add(btnVendre, BorderLayout.EAST);
             panelRessources.add(ligneRessource);
         }
+
+        for (Recette rec : carte.getJoueur().getInventaireCraft().getRecettes()) {
+            JPanel ligneRecette = new JPanel(new BorderLayout());
+    
+            JLabel labelRecette = prepareLabel(rec);
+            ligneRecette.add(labelRecette, BorderLayout.CENTER);
+    
+            JButton btnVendre = new JButton("Vendre");
+            btnVendre.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+
+                        // Logique de vente ici
+                        carte.getJoueur().vendreRecette(rec);
+                        JOptionPane.showMessageDialog(dialogueDetails, "Recette vendue avec succès !");
+                        dialogueDetails.dispose();
+                        afficherMarcheAVendreVente();
+
+                }
+            });
+    
+            ligneRecette.add(btnVendre, BorderLayout.EAST);
+            panelRessources.add(ligneRecette);
+        }
+
+
     
         scrollPaneRessources.setViewportView(panelRessources);
         dialogueDetails.add(scrollPaneRessources);

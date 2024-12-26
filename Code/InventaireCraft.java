@@ -35,7 +35,7 @@ public class InventaireCraft {
     public void addRecette(Recette rec){
         recetteDisponible.add(rec);
     }
-    public void removeMachine(Recette rec){
+    public void removeRecette(Recette rec){
         recetteDisponible.remove(rec);
     }
 
@@ -62,7 +62,7 @@ public class InventaireCraft {
     public int compteRecette(Recette rec){
         int count = 0;
         for (Recette recette: recetteDisponible){
-            if(recette.getNom().equals(recette.getNom())){
+            if(recette.getNom().equals(rec.getNom())){
                 count ++;
             }
         }
@@ -94,7 +94,6 @@ public class InventaireCraft {
         }
         else{
             removeIngredient(recette);
-            addRecette(recette);
         }
     }
 
