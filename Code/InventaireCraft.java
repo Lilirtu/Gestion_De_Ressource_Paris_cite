@@ -1,6 +1,12 @@
 import java.util.ArrayList;
 import java.util.List;
 
+class IngredientIncomplet extends Exception{
+    public IngredientIncomplet(String message){
+        super(message);
+    }
+}
+
 public class InventaireCraft {
     private List<Ressource> ressourcesDisponible;
     private List<Machine> machinesDisponibles;
@@ -16,7 +22,7 @@ public class InventaireCraft {
         ressourcesDisponible.add(res);
     }
     public void removeRessource(Ressource res){
-        ressourcesDisponible.remove(res);
+            ressourcesDisponible.remove(res);
     }
 
     public void addMachine(Machine machine){
@@ -63,12 +69,66 @@ public class InventaireCraft {
         return count;
     }
 
-    public int stock(){
+    public int stock(Ressource res){
         int count = 0;
         for (Ressource ressource: ressourcesDisponible){
-            count++;
+            if(ressource.getNom().equals(res.getNom())){
+                count++;
+            }
         }
         return count;
+    }
+
+    @SuppressWarnings("rawtypes")
+    public void preparer(Recette recette )throws IngredientIncomplet{
+        String ingredientManquant = "";
+        for(Ingredient ingredient : recette.getListIngredients()){
+            Ingredient ing = verifierIngredientPresent(ingredient);
+            if(ing!= null){
+                ingredientManquant += ing.getQuantite() + " " + ing.getRessource()+", ";
+            }
+        }
+        if(ingredientManquant != ""){
+            throw new IngredientIncomplet("Vous ne pouvez pas preparer cette recette. il vous manque: " + ingredientManquant );
+
+        }
+        else{
+            removeIngredient(recette);
+            addRecette(recette);
+        }
+    }
+
+    @SuppressWarnings("rawtypes")
+    public Ingredient verifierIngredientPresent(Ingredient ing){
+        Ressource res = (Ressource) ing.getRessource();
+        Integer qant = (Integer) ing.getQuantite();
+        int stock = stock(res);
+
+        if(stock>=qant){
+            return null;
+        }
+        else{
+            Ingredient manquant = new Ingredient<Ressource,Integer>(res, qant-stock);
+            return manquant;
+        }
+    }
+
+    @SuppressWarnings("rawtypes")
+    public void removeIngredient(Recette rec){
+        Ressource aSupprimer = null;
+        for(Ingredient ing : rec.getListIngredients()){
+            Integer qant = (Integer) ing.getQuantite();
+            Ressource res = (Ressource) ing.getRessource();
+            while (qant>0) {
+                for (Ressource ressource: ressourcesDisponible){
+                    if(ressource.getNom().equals(res.getNom())){
+                        aSupprimer = ressource;
+                    }
+                }
+                removeRessource(aSupprimer);
+                qant--;
+            }
+        }
     }
 
 

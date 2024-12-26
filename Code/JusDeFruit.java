@@ -7,10 +7,10 @@ public class JusDeFruit extends Recette{
         super("JusDeFruit", ingredient(), 60, 50000);
     }
 
-    public static List<Ingredient<String,Integer>> ingredient(){
-        List<Ingredient<String,Integer>> ingredient = new ArrayList<>();
-        ingredient.add(new Ingredient<String,Integer>("strawberry",5));
-        ingredient.add(new Ingredient<String,Integer>("cherry",3));
+    public static List<Ingredient<Ressource,Integer>> ingredient(){
+        List<Ingredient<Ressource,Integer>> ingredient = new ArrayList<>();
+        ingredient.add(new Ingredient<Ressource,Integer>(new Fraise(),5));
+        ingredient.add(new Ingredient<Ressource,Integer>(new Cerise(),3));
         return ingredient;
     }
 }

@@ -7,11 +7,11 @@ public class Couronne extends Recette{
         super("Couronne", ingredient(), 250, 150000);
     }
 
-    public static List<Ingredient<String,Integer>> ingredient(){
-        List<Ingredient<String,Integer>> ingredient = new ArrayList<>();
-        ingredient.add(new Ingredient<String,Integer>("diamond",2));
-        ingredient.add(new Ingredient<String,Integer>("iron",3));
-        ingredient.add(new Ingredient<String,Integer>("apple",1));
+    public static List<Ingredient<Ressource,Integer>> ingredient(){
+        List<Ingredient<Ressource,Integer>> ingredient = new ArrayList<>();
+        ingredient.add(new Ingredient<Ressource,Integer>(new Diamant(),2));
+        ingredient.add(new Ingredient<Ressource,Integer>(new Fer(),3));
+        ingredient.add(new Ingredient<Ressource,Integer>(new Pomme(),1));
         return ingredient;
     }
 }

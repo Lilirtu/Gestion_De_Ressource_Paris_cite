@@ -328,6 +328,7 @@ public class Affichage extends JFrame  implements Runnable{
     }
 
     public void afficherInventaireCraft() {
+        Affichage aff = this;
         JDialog dialogueDetails = new JDialog(this, "InventaireCraft Du Joueur", true);
         dialogueDetails.setLayout(new GridLayout(2, 1)); // Deux JPanels en dessous l'un de l'autre
         dialogueDetails.setPreferredSize(new Dimension(500, 500)); // Dimension de la dialogue
@@ -366,6 +367,20 @@ public class Affichage extends JFrame  implements Runnable{
             btnPoser.addActionListener(new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent e) {
+                    try {
+                        carte.getJoueur().getInventaireCraft().preparer(rec);
+                        JOptionPane.showMessageDialog(dialogueDetails, 
+                            "preparation en cours", 
+                            "preparation reusitte", 
+                            JOptionPane.INFORMATION_MESSAGE);
+                            dialogueDetails.dispose();
+                        afficherInventaireCraft();
+                    } catch (IngredientIncomplet e1) {
+                        JOptionPane.showMessageDialog(dialogueDetails,
+                            "Erreur lors de la preparation : " + e1.getMessage(),
+                            "Erreur",
+                            JOptionPane.ERROR_MESSAGE);
+                    }
                     dialogueDetails.dispose();
                 }
             }

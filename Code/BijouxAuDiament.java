@@ -7,10 +7,10 @@ public class BijouxAuDiament extends Recette{
         super("BijouxAuDiament",ingredient(),150,90000);
     }
 
-    public static List<Ingredient<String,Integer>> ingredient(){
-        List<Ingredient<String,Integer>> ingredient = new ArrayList<>();
-        ingredient.add(new Ingredient<String,Integer>("diamond",1));
-        ingredient.add(new Ingredient<String,Integer>("iron",2));
+    public static List<Ingredient<Ressource,Integer>> ingredient(){
+        List<Ingredient<Ressource,Integer>> ingredient = new ArrayList<>();
+        ingredient.add(new Ingredient<Ressource,Integer>(new Diamant(),1));
+        ingredient.add(new Ingredient<Ressource,Integer>(new Fer(),2));
         return ingredient;
     }
 

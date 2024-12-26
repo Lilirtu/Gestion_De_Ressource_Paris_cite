@@ -1,13 +1,13 @@
-public class Ingredient<String,Integer> {
-    private String ressources;
+public class Ingredient<Ressource,Integer> {
+    private Ressource ressources;
     private Integer quantite;
 
-    public Ingredient(String res, Integer quantite){
+    public Ingredient(Ressource res, Integer quantite){
         this.ressources = res;
         this.quantite = quantite;
     }
     
-    public String getRessource(){
+    public Ressource getRessource(){
         return ressources;
     }
     public Integer getQuantite(){
