@@ -74,6 +74,13 @@ public class Joueur {
         
     }
 
+    public void vendreRecette(Recette rec){
+        if (possedeRecette(rec)) {
+            argent += rec.getPrix();
+            inventaireCraft.removeRecette(rec);
+        } 
+    }
+
     public void poserMachine(Machine machine, Case caseSelec) {
         caseSelec.poserMachine(machine);
         inventaireCraft.removeMachine(machine);
@@ -91,6 +98,15 @@ public class Joueur {
     public boolean possedeMachine(Machine machine) {
         for (Machine m : inventaireCraft.getMachine()) {
             if (m == machine) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean possedeRecette(Recette rec) {
+        for (Recette r : inventaireCraft.getRecettes()) {
+            if (r.getNom() == rec.getNom()) {
                 return true;
             }
         }
