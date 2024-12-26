@@ -4,10 +4,12 @@ import java.util.List;
 public class InventaireCraft {
     private List<Ressource> ressourcesDisponible;
     private List<Machine> machinesDisponibles;
+    private List<Recette> recetteDisponible;
 
     public InventaireCraft(){
         this.ressourcesDisponible = new ArrayList<>();
         this.machinesDisponibles = new ArrayList<>();
+        this.recetteDisponible = new ArrayList<>();
     }
 
     public void addRessource(Ressource res){
@@ -22,6 +24,13 @@ public class InventaireCraft {
     }
     public void removeMachine(Machine machine){
         machinesDisponibles.remove(machine);
+    }
+
+    public void addRecette(Recette rec){
+        recetteDisponible.add(rec);
+    }
+    public void removeMachine(Recette rec){
+        recetteDisponible.remove(rec);
     }
 
     public int compteRessource(Ressource res){
@@ -44,6 +53,16 @@ public class InventaireCraft {
         return count;
     }
 
+    public int compteRecette(Recette rec){
+        int count = 0;
+        for (Recette recette: recetteDisponible){
+            if(recette.getNom().equals(recette.getNom())){
+                count ++;
+            }
+        }
+        return count;
+    }
+
     public int stock(){
         int count = 0;
         for (Ressource ressource: ressourcesDisponible){
@@ -55,6 +74,7 @@ public class InventaireCraft {
 
     public List<Machine> getMachine() {return machinesDisponibles;}
     public List<Ressource> getRessources() {return ressourcesDisponible;}
+    public List<Recette> getRecettes() {return recetteDisponible;}
 
     
 }

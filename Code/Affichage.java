@@ -327,7 +327,6 @@ public class Affichage extends JFrame  implements Runnable{
 
     }
 
-
     public void afficherInventaireCraft() {
         JDialog dialogueDetails = new JDialog(this, "InventaireCraft Du Joueur", true);
         dialogueDetails.setLayout(new GridLayout(2, 1)); // Deux JPanels en dessous l'un de l'autre
@@ -345,12 +344,35 @@ public class Affichage extends JFrame  implements Runnable{
         for (Machine ma : carte.getJoueur().getInventaireCraft().getMachine()) {
             panel2.add(prepareLabel(ma));
         }
+
+        for (Recette rec : carte.getJoueur().getInventaireCraft().getRecettes()) {
+            panel2.add(prepareLabel(rec));
+        }
+
         scrollPane1.setViewportView(panel2);
         dialogueDetails.add(scrollPane1);
 
         // Deuxième JPanel avec un JScrollPane Pour Les Craft Later
         JPanel panel3 = new JPanel(new GridLayout(0, 1)); // Contiendra plusieurs lignes d'images et de texte
         JScrollPane scrollPane2 = new JScrollPane();
+
+        for (Recette rec : carte.getListRecette()){
+            JPanel ligneRecette = new JPanel(new BorderLayout());
+
+            ligneRecette.add(prepareLabel(rec), BorderLayout.CENTER);
+
+            // Créer et configurer le bouton d'achat
+            JButton btnPoser = new JButton("preparer");
+            btnPoser.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    dialogueDetails.dispose();
+                }
+            }
+            );
+            ligneRecette.add(btnPoser, BorderLayout.EAST);
+            panel3.add(ligneRecette);
+        }
 
         scrollPane2.setViewportView(panel3);
         dialogueDetails.add(scrollPane2);
@@ -422,6 +444,7 @@ public class Affichage extends JFrame  implements Runnable{
         dialogueDetails.setLocationRelativeTo(this);
         dialogueDetails.setVisible(true);
     }
+    
     public void afficherMarcheAVendreVente() {
         // Vérifier si le joueur a des ressources à vendre
         if (carte.getJoueur().getInventaireRessources().isEmpty()) {
@@ -492,8 +515,7 @@ public class Affichage extends JFrame  implements Runnable{
             JPanel ligneMachine = new JPanel(new BorderLayout());
         
             // Ajouter les informations de la machine à gauche
-            JLabel labelMachine = prepareLabel(machine);
-            ligneMachine.add(labelMachine, BorderLayout.CENTER);
+            ligneMachine.add(prepareLabel(machine), BorderLayout.CENTER);
 
             // Créer et configurer le bouton d'achat
             JButton btnPoser = new JButton("Poser");
@@ -637,7 +659,6 @@ public class Affichage extends JFrame  implements Runnable{
 
     }
 
-
     private JLabel prepareLabel(Ressource res) {
         ImageIcon Image1 = new ImageIcon("ressources/images/loot/" + res.getNom() + ".png");
         ImageIcon resizedImage = new ImageIcon(Image1.getImage().getScaledInstance(50, 50, Image.SCALE_SMOOTH)); // Redimensionner
@@ -653,6 +674,15 @@ public class Affichage extends JFrame  implements Runnable{
                                                                                                                  // l'image
         JLabel label = new JLabel(resizedImage);
         label.setText(res.getNom() + " : " + carte.getJoueur().getInventaireCraft().compteMachine(res));
+        return label;
+    }
+
+    private JLabel prepareLabel(Recette rec) {
+        ImageIcon Image1 = new ImageIcon("ressources/images/loot/" + rec.getNom() + ".png");
+        ImageIcon resizedImage = new ImageIcon(Image1.getImage().getScaledInstance(50, 50, Image.SCALE_SMOOTH)); // Redimensionner
+                                                                                                                 // l'image
+        JLabel label = new JLabel(resizedImage);
+        label.setText(rec.getNom() + " : " + carte.getJoueur().getInventaireCraft().compteRecette(rec));
         return label;
     }
 

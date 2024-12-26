@@ -13,12 +13,14 @@ public class Carte {
     private final Marche marche;
     private Joueur joueur;
     private List<Ressource> ListeDesRessource;
+    private List<Recette> ListeDesRecette;
 
     public Carte(int l, int h) throws ConfigurationInvalideException {
         largeur = l;
         hauteur = h;
         cases = new Case[largeur][hauteur];
         this.ListeDesRessource = ressourceList();
+        this.ListeDesRecette = recetteList();
         marche = new Marche();
 
         // Mettre la case de départ sur une case random de l'extrêmité gauche de la carte
@@ -42,6 +44,18 @@ public class Carte {
         ListeDesRessource.add(new Diamant());
         ListeDesRessource.add(new Fer());
         return ListeDesRessource;
+    }
+
+    public List<Recette> recetteList(){
+        ListeDesRecette = new ArrayList<>();
+        ListeDesRecette.add(new CharbonActif());
+        ListeDesRecette.add(new Couronne());
+        ListeDesRecette.add(new JusDeFruit());
+        ListeDesRecette.add(new Pioche());
+        ListeDesRecette.add(new TarteAuFruit());
+        ListeDesRecette.add(new BijouxAuDiament());
+        return ListeDesRecette;
+
     }
 
     private void genererCarte() throws ConfigurationInvalideException {
@@ -380,6 +394,7 @@ public class Carte {
     public Marche getMarche() {return marche;}
     public Joueur getJoueur() {return joueur;}
     public List<Ressource> getListeRessource(){return this.ListeDesRessource;}
+    public List<Recette> getListRecette(){return this.ListeDesRecette;}
 
     // Obtenir une case spécifique
     public Case getCase(int x, int y) {
