@@ -360,7 +360,9 @@ public class Affichage extends JFrame  implements Runnable{
         // Créer une Map pour regrouper les machines par type
         Map<String, Integer> machineGroups = new HashMap<>();
         for (Machine machine : carte.getJoueur().getInventaireCraft().getMachine()) {
-            machineGroups.merge(machine.getNom(), 1, Integer::sum);
+            // Clé unique basée sur le nom et la configuration
+            String key = machine.getNom() + "-" + machine.getConfig();
+            machineGroups.merge(key, 1, Integer::sum);
         }
     
         // Liste pour stocker une instance unique de chaque ressource et machine
@@ -378,9 +380,10 @@ public class Affichage extends JFrame  implements Runnable{
         // Ajouter une instance unique de chaque machine
         Set<String> processedMachines = new HashSet<>();
         for (Machine machine : carte.getJoueur().getInventaireCraft().getMachine()) {
-            if (!processedMachines.contains(machine.getNom())) {
+            String key = machine.getNom() + "-" + machine.getConfig();
+            if (!processedMachines.contains(key)) {
                 uniqueItems.add(machine);
-                processedMachines.add(machine.getNom());
+                processedMachines.add(key);
             }
         }
         
@@ -403,7 +406,8 @@ public class Affichage extends JFrame  implements Runnable{
                     slot.add(itemPanel, BorderLayout.CENTER);
                 } else if (item instanceof Machine) {
                     Machine machine = (Machine) item;
-                    int count = machineGroups.get(machine.getNom());
+                    String key = machine.getNom() + "-" + machine.getConfig();
+                    int count = machineGroups.get(key);
                     JPanel itemPanel = createInventoryItem(machine, count);
                     slot.add(itemPanel, BorderLayout.CENTER);
                 }
@@ -489,7 +493,7 @@ public class Affichage extends JFrame  implements Runnable{
         
         // Créer le label pour l'image et le centrer
         JLabel imageLabel = new JLabel(scaledIcon);
-        itemPanel.setBounds(9, 9, 32, 32); // Position centrée
+        imageLabel.setBounds(9, 9, 32, 32); // Position centrée
         itemPanel.add(imageLabel);
         
         // Ajouter le compteur en bas à droite
@@ -507,6 +511,8 @@ public class Affichage extends JFrame  implements Runnable{
             countLabel.setOpaque(true);
             countLabel.setBackground(new Color(0, 0, 0, 120));
             itemPanel.add(countLabel);
+
+            itemPanel.setComponentZOrder(countLabel, 0);
         }
         
         return itemPanel;
