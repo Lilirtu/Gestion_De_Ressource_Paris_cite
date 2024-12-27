@@ -2,8 +2,10 @@ import java.awt.*;
 import java.awt.event.*;
 import java.util.ArrayList;
 import java.util.Map;
+import java.util.Set;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import javax.swing.*;
 
@@ -331,40 +333,185 @@ public class Affichage extends JFrame  implements Runnable{
         exit.setVisible(true);
 
     }
-
+    
 
     public void afficherInventaireCraft() {
-        JDialog dialogueDetails = new JDialog(this, "InventaireCraft Du Joueur", true);
-        dialogueDetails.setLayout(new GridLayout(2, 1)); // Deux JPanels en dessous l'un de l'autre
-        dialogueDetails.setPreferredSize(new Dimension(500, 500)); // Dimension de la dialogue
-
-        // Premier JPanel avec un JScrollPane
-        JPanel panel2 = new JPanel(new GridLayout(0, 1)); // Contiendra plusieurs lignes d'images et de texte
-        JScrollPane scrollPane1 = new JScrollPane();
-
-        // Créer et ajouter les éléments (JLabel) dans le JScrollPane
-        for (Ressource res : carte.getListeRessource()) {
-            panel2.add(prepareLabel(res));
+        // Création de la fenêtre principale
+        JDialog dialogueInventaire = new JDialog(this, "Inventaire", true);
+        dialogueInventaire.setLayout(new BorderLayout(10, 10));
+        dialogueInventaire.setPreferredSize(new Dimension(600, 400));
+        dialogueInventaire.getContentPane().setBackground(new Color(198, 198, 198));
+    
+        // Panel principal qui contiendra la grille d'inventaire
+        JPanel mainPanel = new JPanel(new BorderLayout(10, 10));
+        mainPanel.setBackground(new Color(198, 198, 198));
+        mainPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+    
+        // Création du panel d'inventaire avec une grille
+        JPanel inventairePanel = new JPanel(new GridLayout(6, 9, 4, 4));
+        inventairePanel.setBackground(new Color(198, 198, 198));
+    
+        // Créer une Map pour regrouper les ressources par nom
+        Map<String, Integer> ressourceGroups = new HashMap<>();
+        for (Ressource res : carte.getJoueur().getInventaireRessources()) {
+            ressourceGroups.merge(res.getNom(), 1, Integer::sum);
         }
-
-        for (Machine ma : carte.getJoueur().getInventaireCraft().getMachine()) {
-            panel2.add(prepareLabel(ma));
+    
+        // Créer une Map pour regrouper les machines par type
+        Map<String, Integer> machineGroups = new HashMap<>();
+        for (Machine machine : carte.getJoueur().getInventaireCraft().getMachine()) {
+            machineGroups.merge(machine.getNom(), 1, Integer::sum);
         }
-        scrollPane1.setViewportView(panel2);
-        dialogueDetails.add(scrollPane1);
-
-        // Deuxième JPanel avec un JScrollPane Pour Les Craft Later
-        JPanel panel3 = new JPanel(new GridLayout(0, 1)); // Contiendra plusieurs lignes d'images et de texte
-        JScrollPane scrollPane2 = new JScrollPane();
-
-        scrollPane2.setViewportView(panel3);
-        dialogueDetails.add(scrollPane2);
-
-        // Afficher le dialogue
-        dialogueDetails.pack();
-        dialogueDetails.setLocationRelativeTo(this);
-        dialogueDetails.setVisible(true);
+    
+        // Liste pour stocker une instance unique de chaque ressource et machine
+        List<Object> uniqueItems = new ArrayList<>();
+        
+        // Ajouter une instance unique de chaque ressource
+        Set<String> processedResources = new HashSet<>();
+        for (Ressource res : carte.getJoueur().getInventaireRessources()) {
+            if (!processedResources.contains(res.getNom())) {
+                uniqueItems.add(res);
+                processedResources.add(res.getNom());
+            }
+        }
+    
+        // Ajouter une instance unique de chaque machine
+        Set<String> processedMachines = new HashSet<>();
+        for (Machine machine : carte.getJoueur().getInventaireCraft().getMachine()) {
+            if (!processedMachines.contains(machine.getNom())) {
+                uniqueItems.add(machine);
+                processedMachines.add(machine.getNom());
+            }
+        }
+        
+        // Créer et ajouter les slots
+        for (int i = 0; i < 54; i++) { // 6 lignes × 9 colonnes = 54 slots
+            JPanel slot = new JPanel(new BorderLayout());
+            slot.setPreferredSize(new Dimension(50, 50));
+            slot.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(139, 139, 139), 2),
+                BorderFactory.createLineBorder(new Color(55, 55, 55), 1)
+            ));
+            slot.setBackground(new Color(139, 139, 139));
+    
+            if (i < uniqueItems.size()) {
+                Object item = uniqueItems.get(i);
+                if (item instanceof Ressource) {
+                    Ressource res = (Ressource) item;
+                    int count = ressourceGroups.get(res.getNom());
+                    JPanel itemPanel = createInventoryItem(res, count);
+                    slot.add(itemPanel, BorderLayout.CENTER);
+                } else if (item instanceof Machine) {
+                    Machine machine = (Machine) item;
+                    int count = machineGroups.get(machine.getNom());
+                    JPanel itemPanel = createInventoryItem(machine, count);
+                    slot.add(itemPanel, BorderLayout.CENTER);
+                }
+            }
+    
+            inventairePanel.add(slot);
+        }
+    
+        // Scroll pane pour l'inventaire
+        JScrollPane scrollPane = new JScrollPane(inventairePanel);
+        scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+        scrollPane.setBorder(BorderFactory.createEmptyBorder());
+        mainPanel.add(scrollPane, BorderLayout.CENTER);
+    
+        // Ajout de l'argent du joueur en haut
+        JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        topPanel.setBackground(new Color(198, 198, 198));
+        JLabel argentLabel = new JLabel("Argent: " + carte.getJoueur().getArgent() + " pièces");
+        argentLabel.setFont(new Font("Arial", Font.BOLD, 16));
+        topPanel.add(argentLabel);
+        mainPanel.add(topPanel, BorderLayout.NORTH);
+    
+        // Bouton de fermeture en bas
+        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        bottomPanel.setBackground(new Color(198, 198, 198));
+        JButton closeButton = new JButton("Fermer");
+        closeButton.addActionListener(e -> dialogueInventaire.dispose());
+        bottomPanel.add(closeButton);
+        mainPanel.add(bottomPanel, BorderLayout.SOUTH);
+    
+        dialogueInventaire.add(mainPanel);
+        dialogueInventaire.pack();
+        dialogueInventaire.setLocationRelativeTo(this);
+        dialogueInventaire.setVisible(true);
     }
+    
+    // Méthode helper pour créer un item d'inventaire (ressource)
+    private JPanel createInventoryItem(Ressource res, int count) {
+        JPanel itemPanel = new JPanel(null); // Layout null pour positionnement absolu
+        itemPanel.setOpaque(false);
+        itemPanel.setPreferredSize(new Dimension(50, 50));
+    
+        // Charger et redimensionner l'image
+        ImageIcon originalIcon = new ImageIcon("ressources/images/loot/" + res.getNom() + ".png");
+        Image scaledImage = originalIcon.getImage().getScaledInstance(32, 32, Image.SCALE_SMOOTH);
+        ImageIcon scaledIcon = new ImageIcon(scaledImage);
+        
+        // Créer le label pour l'image et le centrer
+        JLabel imageLabel = new JLabel(scaledIcon);
+        imageLabel.setBounds(9, 9, 32, 32); // Position centrée
+        itemPanel.add(imageLabel);
+        
+        // Ajouter le compteur en bas à droite
+        if (count > 1) {
+            JLabel countLabel = new JLabel(String.valueOf(count));
+            countLabel.setForeground(Color.WHITE);
+            countLabel.setFont(new Font("Arial", Font.BOLD, 12));
+            countLabel.setHorizontalAlignment(SwingConstants.RIGHT);
+
+            // Positionner le compteur en bas à droite, par dessus l'image (pour éviter que l'image soit crop)
+            Dimension countSize = countLabel.getPreferredSize();
+            countLabel.setBounds(40 - countSize.width, 40 - countSize.height, countSize.width + 4, countSize.height);
+
+            // Ajouter le fond semi-transparent pour améliorer la lisibilité
+            countLabel.setOpaque(true);
+            countLabel.setBackground(new Color(0, 0, 0, 128));
+            itemPanel.add(countLabel);
+        }
+        
+        return itemPanel;
+    }
+    
+    // Méthode helper pour créer un item d'inventaire (machine)
+    private JPanel createInventoryItem(Machine machine, int count) {
+        JPanel itemPanel = new JPanel(null); // Layout null pour positionnement absolu
+        itemPanel.setOpaque(false);
+        itemPanel.setPreferredSize(new Dimension(50, 50));
+    
+        // Charger et redimensionner l'image
+        ImageIcon originalIcon = new ImageIcon("ressources/images/batiments/" + machine.getNom() + ".png");
+        Image scaledImage = originalIcon.getImage().getScaledInstance(32, 32, Image.SCALE_SMOOTH);
+        ImageIcon scaledIcon = new ImageIcon(scaledImage);
+        
+        // Créer le label pour l'image et le centrer
+        JLabel imageLabel = new JLabel(scaledIcon);
+        itemPanel.setBounds(9, 9, 32, 32); // Position centrée
+        itemPanel.add(imageLabel);
+        
+        // Ajouter le compteur en bas à droite
+        if (count > 1) {
+            JLabel countLabel = new JLabel(String.valueOf(count));
+            countLabel.setForeground(Color.WHITE);
+            countLabel.setFont(new Font("Arial", Font.BOLD, 12));
+            countLabel.setHorizontalAlignment(SwingConstants.RIGHT);
+           
+            // Positionner le compteur en bas à droite, par dessus l'image
+            Dimension countSize = countLabel.getPreferredSize();
+            countLabel.setBounds(40 - countSize.width, 40 - countSize.height, countSize.width + 4, countSize.height);
+
+            // Ajouter un fond semi-transparent pour améliorer la lisibilité
+            countLabel.setOpaque(true);
+            countLabel.setBackground(new Color(0, 0, 0, 120));
+            itemPanel.add(countLabel);
+        }
+        
+        return itemPanel;
+    }
+
 
     public void afficherMarcheAVendre() {
         JDialog dialogueDetails = new JDialog(this, "Marché", true);
