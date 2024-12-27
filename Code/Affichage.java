@@ -1002,7 +1002,7 @@ public class Affichage extends JFrame  implements Runnable{
         ImageIcon resizedImage = new ImageIcon(Image1.getImage().getScaledInstance(50, 50, Image.SCALE_SMOOTH)); // Redimensionner
                                                                                                                  // l'image
         JLabel label = new JLabel(resizedImage);
-        label.setText(res.getNom() + " : " + carte.getJoueur().getInventaireCraft().compteMachine(res));
+        label.setText(res.getNom() + " (" + res.getConfig() +") : " + carte.getJoueur().getInventaireCraft().compteMachine(res));
         return label;
     }
 
