@@ -27,6 +27,7 @@ public class Machine implements Runnable{
         this.tempsMis = temps;
     }
 
+
     public void startThread(){
         MachineThread = new Thread(this);
         MachineThread.start();
@@ -123,6 +124,7 @@ public class Machine implements Runnable{
 
     // Setters
     public void setStockMax(int max) {stockMax = max;}
+    public void setTemps(int temps) {tempsMis = temps;}
     public void setRunning(boolean b){this.runningMachine = b;}
     public void removeStock(){this.stockActuel=0;}
     public void configCasesRessource(Case cases){

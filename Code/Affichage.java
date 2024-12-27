@@ -1,5 +1,8 @@
 import java.awt.*;
 import java.awt.event.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import javax.swing.*;
 
 public class Affichage extends JFrame  implements Runnable{
@@ -58,7 +61,7 @@ public class Affichage extends JFrame  implements Runnable{
     }
 
 
-    private void GrilleDuJeu(){
+    private void GrilleDuJeu() {
         // le if fait l'update de la carte si elle est deja cree au debut du jeu
         if(grilleCarte != null){
             //faire juste l'update
@@ -501,7 +504,8 @@ public class Affichage extends JFrame  implements Runnable{
                 @Override
                 public void actionPerformed(ActionEvent e) {
                     dialogueDetails.dispose();
-                   afficherConfigurationMachine(x,y,machine); // des qu'on veut pose la machine elle doit etre configurer et apres elle sera poser
+                    afficherConfigurationMachine(x,y,machine); // des qu'on veut pose la machine elle doit etre configurer et apres elle sera poser
+                    // De base, une machine polyvalente est configurée comme une machine basique
                 }
             }
             );
@@ -551,9 +555,42 @@ public class Affichage extends JFrame  implements Runnable{
         configration.pack();
         configration.add(btnValider,BorderLayout.SOUTH);
         configration.setVisible(true);
-
-
     }
+
+
+    public void afficherConfigPolyvalente(Recolteuse machine) {
+        JDialog configuration = new JDialog(this,"Configurer la machine", true);
+        configuration.setLayout(new GridLayout(2,1));
+        configuration.setPreferredSize(new Dimension(100,200));
+        configuration.setLocationRelativeTo(this);
+        configuration.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+
+        JScrollPane scrollPane;
+
+        List<String> liste = Arrays.asList("Basique", "Fragile", "XL", "Rapide");
+        JList<String> list = new JList<>(liste.toArray(new String[0]));
+        list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        scrollPane = new JScrollPane(list);
+        configuration.add(scrollPane);
+
+        JButton btnValider = new JButton("Valider");
+        btnValider.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                String selectedValue = list.getSelectedValue();
+                if (selectedValue != null) {
+                    String lowerCase = selectedValue.toLowerCase();
+                    configuration.dispose();
+                    JOptionPane.showMessageDialog(configuration, "Vous avez configuré votre machine comme : " + selectedValue);
+                    machine.changerConfig(lowerCase);
+                }
+            }
+        });
+        configuration.pack();
+        configuration.add(btnValider,BorderLayout.SOUTH);
+        configuration.setVisible(true);
+   }
+
 
     public void afficherChoixAchatVente() {
         JDialog dialogueChoix = new JDialog(this, "Choix d'Action", true);
@@ -596,18 +633,43 @@ public class Affichage extends JFrame  implements Runnable{
         dialogueChoix.setVisible(true);
     }
 
-    public void afficherEcranMachine(Machine mach, Case caseSelec){
+    public void afficherEcranMachine(Machine mach, Case caseSelec) {
         JDialog ecran = new JDialog(this,"ecranMachine",true);
         ecran.setLayout(new GridLayout(3,1));
         ecran.setSize(300, 100);
         ecran.setLocationRelativeTo(this);
         ecran.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
-        JLabel typeMachine = new JLabel("contient " + mach.getNom() + " de type : " + mach.getConfig());
-        JLabel stockActuelle = new JLabel("Le stock actuelle de la machine est: " + mach.getStockActuelle());
-        ecran.add(typeMachine);
-        ecran.add(stockActuelle);
+        // Panel pour les informations principales
+        JPanel infoPanel = new JPanel(new GridLayout(0, 1, 2, 2));
+        infoPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
+        // Informations de la machine
+        JLabel typeMachine = new JLabel("Type de machine : " + mach.getNom() + " (" + mach.getConfig() + ")");
+        typeMachine.setFont(new Font(typeMachine.getFont().getName(), Font.BOLD, 14));
+        infoPanel.add(typeMachine);
+
+        // Barre de progression du stock
+        JProgressBar progressBar = new JProgressBar(0, mach.getStockMax());
+        progressBar.setValue(mach.getStockActuelle());
+        progressBar.setStringPainted(true);
+        progressBar.setString(mach.getStockActuelle() + " / " + mach.getStockMax());
+        infoPanel.add(new JLabel("Progression du stock :"));
+        infoPanel.add(progressBar);
+
+        // État de la machine
+        String etatMachine = mach.getEstCasse() ? "En panne" : "En fonctionnement";
+        JLabel etatLabel = new JLabel("État : " + etatMachine);
+        etatLabel.setForeground(mach.getEstCasse() ? Color.RED : new Color(0, 150, 0));
+        infoPanel.add(etatLabel);
+
+        ecran.add(infoPanel);
+
+        // Panel pour les boutons
+        JPanel buttonPanel = new JPanel(new GridLayout(0, 1, 5, 5));
+        buttonPanel.setBorder(BorderFactory.createEmptyBorder(5, 10, 10, 10));
+
+        // Bouton de rammassage de machine
         JButton ramasser = new JButton("Ramasser machine");
             ramasser.addActionListener(new ActionListener() {
             @Override
@@ -624,40 +686,86 @@ public class Affichage extends JFrame  implements Runnable{
                 GrilleDuJeu();    
             }
         });
-        ecran.add(ramasser);
-        
-        if(mach.getStockActuelle() > 0){
-            JButton prendreStock = new JButton("Prendre Stock");
-            prendreStock.addActionListener(new ActionListener() {
+        buttonPanel.add(ramasser);
+
+        // Bouton de changement de config
+        if (mach.getConfig().equals("polyvalente")) {
+            JButton changerConfig = new JButton("Changer la configuration");
+            changerConfig.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                int recupere = mach.getStockActuelle();
-                JOptionPane.showMessageDialog(ecran,
-                    "Vous avez récupéré " + recupere + " " + mach.getCasesRessource().getRessource().getNom(),
-                    "Récupération réussie",
-                    JOptionPane.INFORMATION_MESSAGE);
-                carte.getJoueur().prendreStock(mach);
-                ecran.dispose();
+                if (mach.getStockActuelle() > 0) {
+                    int recupere = mach.getStockActuelle();
+                    JOptionPane.showMessageDialog(ecran,
+                        "Vous avez récupéré " + recupere + " " + mach.getCasesRessource().getRessource().getNom(),
+                        "Récupération réussie",
+                        JOptionPane.INFORMATION_MESSAGE);
+                        carte.getJoueur().prendreStock(mach);
+                }
+                try {
+                    afficherConfigPolyvalente((Recolteuse) mach);
+                } catch (Exception exception) {
+                    JOptionPane.showMessageDialog(ecran,
+                        "Erreur lors du changement",
+                        "Erreur",
+                        JOptionPane.INFORMATION_MESSAGE);
+                }
                 
+                ecran.dispose();
+                GrilleDuJeu();    
             }
         });
-        ecran.add(prendreStock);
+        buttonPanel.add(changerConfig);
         }
 
-        if (mach.getEstCasse()){
-            JButton coupDePier = new JButton("Donner Un Coup De Pier");
-            coupDePier.addActionListener(new ActionListener() {
+        // Bouton de récupération du stock
+        if (mach.getStockActuelle() > 0) {
+            JButton prendreStock = new JButton("Récupérer les ressources (" + mach.getStockActuelle() + " disponibles)");
+            prendreStock.setEnabled(mach.getStockActuelle() > 0);
+            prendreStock.addActionListener(new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent e) {
-                   mach.doneerCoupDePier();
-                   ecran.dispose();
+                    if (mach.getStockActuelle() > 0) {
+                        int recupere = mach.getStockActuelle();
+                        JOptionPane.showMessageDialog(ecran,
+                            "Vous avez récupéré " + recupere + " " + mach.getCasesRessource().getRessource().getNom(),
+                            "Récupération réussie",
+                            JOptionPane.INFORMATION_MESSAGE);
+                    }
+                    carte.getJoueur().prendreStock(mach);
+                    ecran.dispose();
+                    GrilleDuJeu();
                 }
             });
-            ecran.add(coupDePier,BorderLayout.AFTER_LAST_LINE);
+            buttonPanel.add(prendreStock);
         }
+
+        // Bouton de réparation
+        if (mach.getEstCasse()) {
+            JButton reparer = new JButton("Réparer la machine");
+            reparer.setBackground(new Color(255, 200, 200));
+            reparer.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    mach.doneerCoupDePier();
+                    JOptionPane.showMessageDialog(ecran,
+                        "La machine a été réparée.",
+                        "Réparation effectuée",
+                        JOptionPane.INFORMATION_MESSAGE);
+                    ecran.dispose();
+                }
+            });
+            buttonPanel.add(reparer);
+        }
+
+        // Bouton pour fermer
+        JButton fermer = new JButton("Fermer");
+        fermer.addActionListener(e -> ecran.dispose());
+        buttonPanel.add(fermer);
+
+        ecran.add(buttonPanel);
         ecran.pack();
         ecran.setVisible(true);
-
     }
 
 

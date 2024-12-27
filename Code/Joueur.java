@@ -20,7 +20,7 @@ public class Joueur {
     private boolean canMove;
 
     public Joueur(Case caseDepart){
-        this.argent = 900; // En attendant la fonction vendre
+        this.argent = 10000; // En attendant la fonction vendre
         this.caseActuelle = caseDepart;
         this.canMove = true;
         this.inventaireCraft = new InventaireCraft();
