@@ -204,7 +204,7 @@ public class Affichage extends JFrame  implements Runnable{
         else if (caseSelectionnee.estMarche() && carte.nextJoueur(caseSelectionnee.getX(), caseSelectionnee.getY())) {afficherChoixAchatVente();}
 
         else if (caseSelectionnee.estMachine()) {
-            afficherEcranMachine(caseSelectionnee.getMachine());
+            afficherEcranMachine(caseSelectionnee.getMachine(), caseSelectionnee);
 
             // Dimensionnement et affichage
             dialogueDetails.pack();
@@ -314,7 +314,7 @@ public class Affichage extends JFrame  implements Runnable{
         quitter.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                //A faire quand sauvegarde est fait
+                //TODO : A faire quand sauvegarde est fait
             }
             
         });
@@ -596,7 +596,7 @@ public class Affichage extends JFrame  implements Runnable{
         dialogueChoix.setVisible(true);
     }
 
-    public void afficherEcranMachine(Machine mach){
+    public void afficherEcranMachine(Machine mach, Case caseSelec){
         JDialog ecran = new JDialog(this,"ecranMachine",true);
         ecran.setLayout(new GridLayout(3,1));
         ecran.setSize(300, 100);
@@ -607,12 +607,35 @@ public class Affichage extends JFrame  implements Runnable{
         JLabel stockActuelle = new JLabel("Le stock actuelle de la machine est: " + mach.getStockActuelle());
         ecran.add(typeMachine);
         ecran.add(stockActuelle);
+
+        JButton ramasser = new JButton("Ramasser machine");
+            ramasser.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (mach.getStockActuelle() > 0) {
+                    int recupere = mach.getStockActuelle();
+                    JOptionPane.showMessageDialog(ecran,
+                        "Vous avez récupéré " + recupere + " " + mach.getCasesRessource().getRessource().getNom(),
+                        "Récupération réussie",
+                        JOptionPane.INFORMATION_MESSAGE);
+                }
+                carte.ramasserMachine(caseSelec.getX(), caseSelec.getY());
+                ecran.dispose();
+                GrilleDuJeu();    
+            }
+        });
+        ecran.add(ramasser);
         
-        if(mach.stockMaxAttein()){
+        if(mach.getStockActuelle() > 0){
             JButton prendreStock = new JButton("Prendre Stock");
             prendreStock.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
+                int recupere = mach.getStockActuelle();
+                JOptionPane.showMessageDialog(ecran,
+                    "Vous avez récupéré " + recupere + " " + mach.getCasesRessource().getRessource().getNom(),
+                    "Récupération réussie",
+                    JOptionPane.INFORMATION_MESSAGE);
                 carte.getJoueur().prendreStock(mach);
                 ecran.dispose();
                 

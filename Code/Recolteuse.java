@@ -7,7 +7,7 @@ class ConfigurationInvalideException extends Exception {
 
 public class Recolteuse extends Machine {
     public Recolteuse(String config) throws ConfigurationInvalideException {
-        super("recolteuse", config, new InventaireCraft(), prixConfig(config), stockConfig(config));
+        super("recolteuse", config, new InventaireCraft(), prixConfig(config), stockConfig(config), tempsConfig(config));
     }
 
 
@@ -110,4 +110,24 @@ public class Recolteuse extends Machine {
     }
 
     // TODO : Configuration du temps mis
+    private static int tempsConfig(String config) throws ConfigurationInvalideException {
+        if (config == null) {
+            throw new IllegalArgumentException("La configuration ne peut pas être null");
+        }
+
+        switch (config.toLowerCase()) {
+            case "basique":
+                return 5000;
+            case "rapide":
+                return 2000;
+            case "xl":
+                return 6000;
+            case "fragile":
+                return 5000;
+            case "polyvalente":
+                return 5000;
+            default:
+                throw new ConfigurationInvalideException("Configuration non reconnue : " + config);
+        }
+    }
 }

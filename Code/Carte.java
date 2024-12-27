@@ -354,7 +354,10 @@ public class Carte {
 
     // Ramassage d'une machine si le joueur est à une case adjacente
     public void ramasserMachine(int x, int y) {
-        if (nextMachine(x, y)) {joueur.ramasserMachine(cases[x][y]);}
+        if (nextMachine(x, y)) {
+            Machine mach = cases[x][y].retirerMachine();
+            joueur.ramasserMachine(mach);
+        }
     }
 
 

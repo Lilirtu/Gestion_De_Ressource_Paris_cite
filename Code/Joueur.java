@@ -55,11 +55,10 @@ public class Joueur {
         }
     }
 
-    // Ramasser la machine se trouvant sur la case
-    public void ramasserMachine(Case caseSelec) {
-        if (caseSelec.estMachine() && caseSelec.getMachine() != null) {
-            inventaireCraft.addMachine(caseSelec.retirerMachine());
-        }
+    // Ramasser la machine
+    public void ramasserMachine(Machine mach) {
+            prendreStock(mach);
+            inventaireCraft.addMachine(mach);
     }
 
     public void vendreRessource(Ressource res) /*throws RessourceInsuffisanteException*/ {
