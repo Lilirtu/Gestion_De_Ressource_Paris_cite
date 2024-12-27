@@ -36,5 +36,9 @@ public class Recette {
     public String getTypeRecettes(){
         return this.typeDeRecette;
     }
+
+    public String toString(){
+        return this.nom;
+    }
     
 }

@@ -62,6 +62,7 @@ public class Case implements Runnable{
         this.estOccupee = false;
         this.estOcupeeParJoeur = false;
         this.estMarche = false;
+        mach.setLocation(this);
         mach.setRunning(true);
         mach.startThread();
     }

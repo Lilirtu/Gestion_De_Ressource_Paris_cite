@@ -22,7 +22,14 @@ public class InventaireCraft {
         ressourcesDisponible.add(res);
     }
     public void removeRessource(Ressource res){
-            ressourcesDisponible.remove(res);
+        Ressource supprimer = null;
+        for(Ressource ressource : ressourcesDisponible){
+            if(res.getNom().equals(ressource.getNom())){
+                supprimer = ressource;
+                break;
+            }
+        }
+        ressourcesDisponible.remove(supprimer);
     }
 
     public void addMachine(Machine machine){
@@ -80,12 +87,12 @@ public class InventaireCraft {
     }
 
     @SuppressWarnings("rawtypes")
-    public void preparer(Recette recette )throws IngredientIncomplet{
+    public void preparer(Recette recette)throws IngredientIncomplet{
         String ingredientManquant = "";
         for(Ingredient ingredient : recette.getListIngredients()){
             Ingredient ing = verifierIngredientPresent(ingredient);
             if(ing!= null){
-                ingredientManquant += ing.getQuantite() + " " + ing.getRessource()+", ";
+                ingredientManquant += ing.getQuantite() + " " + ((Ressource) ing.getRessource()).getNom()+", ";
             }
         }
         if(ingredientManquant != ""){
@@ -94,6 +101,73 @@ public class InventaireCraft {
         }
         else{
             removeIngredient(recette);
+            Thread waitThread = new Thread(new Runnable(){ 
+                public void run(){
+                    while (true) {
+                        try {
+                            // POUR LES RECETTE TEMPORISE LE RECETTE SERA PRESENTE APRES UN TEMPS UNIQUE A CHAQUE RECETTE
+                            if(recette.getTypeRecettes().equals("Temporise")){
+                                Thread.sleep(recette.getTempsDePreparation());
+                                addRecette(recette);
+                                break;
+                            }
+                            // POUR LES RESOURCES INSTANTANEE LA RECETTE EST DISPONIBLE IMMEDIATEMENT
+                            else{
+                                addRecette(recette);
+                                break;
+                            }
+                        } catch (Exception e) {
+                            System.out.println("Interrupted");
+                            break;
+                        }
+                    }
+                }
+                
+            });
+            waitThread.start();
+            
+        }
+    }
+
+    @SuppressWarnings("rawtypes")
+    public String preparerUsine(Recette recette , Machine mach){
+        String ingredientManquant = "";
+        for(Ingredient ingredient : recette.getListIngredients()){
+            Ingredient ing = verifierIngredientPresent(ingredient);
+            if(ing!= null){
+                ingredientManquant += ing.getQuantite() + " " + ((Ressource) ing.getRessource()).getNom()+", ";
+            }
+        }
+        if(ingredientManquant != ""){
+            return ingredientManquant;
+        }
+        else{
+            removeIngredient(recette);
+            Thread waitThread = new Thread(new Runnable(){ 
+                public void run(){
+                    while (true) {
+                        try {
+                            // POUR LES RECETTE TEMPORISE LE RECETTE SERA PRESENTE APRES UN TEMPS UNIQUE A CHAQUE RECETTE
+                            if(recette.getTypeRecettes().equals("Temporise")){
+                                Thread.sleep(recette.getTempsDePreparation());
+                                //ajouter dans le stock
+                                break;
+                            }
+                            // POUR LES RESOURCES INSTANTANEE LA RECETTE EST DISPONIBLE IMMEDIATEMENT
+                            else{
+                                //ajouter dans le stock
+                                break;
+                            }
+                        } catch (Exception e) {
+                            System.out.println("Interrupted");
+                            break;
+                        }
+                    }
+                }
+                
+            });
+            waitThread.start();
+            return null;
         }
     }
 

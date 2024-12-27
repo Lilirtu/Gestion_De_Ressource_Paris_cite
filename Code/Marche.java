@@ -17,8 +17,11 @@ public class Marche {
         l.add(new Recolteuse("xl"));
         l.add(new Recolteuse("rapide"));
         l.add(new Recolteuse("polyvalente"));
-
-        // TODO : Ajouter les Usines
+        l.add(new Usine("basique"));
+        l.add(new Usine("fragile"));
+        l.add(new Usine("xl"));
+        l.add(new Usine("rapide"));
+        l.add(new Usine("polyvalente"));
     }
 
     // Fonction acheter

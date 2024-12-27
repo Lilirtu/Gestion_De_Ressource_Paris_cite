@@ -88,7 +88,7 @@ public class Joueur {
 
     public boolean possedeRessource(Ressource res) {
         for (Ressource r : inventaireCraft.getRessources()) {
-            if (r == res) {
+            if (r.getNom().equals(res.getNom())) {
                 return true;
             }
         }
