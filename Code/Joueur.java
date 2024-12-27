@@ -1,4 +1,6 @@
+import java.util.ArrayList;
 import java.util.List;
+
 // Exception personnalisée pour le solde insuffisant
 class SoldeInsuffisantException extends Exception {
     public SoldeInsuffisantException(String message) {
@@ -61,16 +63,15 @@ public class Joueur {
             inventaireCraft.addMachine(mach);
     }
 
-    public void vendreRessource(Ressource res) /*throws RessourceInsuffisanteException*/ {
-        if (possedeRessource(res)) {
-            argent += res.getPrix();
-            inventaireCraft.removeRessource(res);
-        } /*
-        else {
-            throw new RessourceInsuffisanteException("Vous ne possédez pas cette ressource");
+    public void vendreRessource(Ressource res, int quantite) {
+        int nbVendus = 0;
+        for (Ressource r : new ArrayList<>(inventaireCraft.getRessources())) {
+            if (r.getNom().equals(res.getNom()) && nbVendus < quantite) {
+                argent += r.getPrix();
+                inventaireCraft.removeRessource(r);
+                nbVendus++;
+            }
         }
-             */
-        
     }
 
     public void poserMachine(Machine machine, Case caseSelec) {

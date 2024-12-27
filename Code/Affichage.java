@@ -1,7 +1,9 @@
 import java.awt.*;
 import java.awt.event.*;
 import java.util.ArrayList;
+import java.util.Map;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import javax.swing.*;
 
@@ -425,62 +427,126 @@ public class Affichage extends JFrame  implements Runnable{
         dialogueDetails.setLocationRelativeTo(this);
         dialogueDetails.setVisible(true);
     }
+
+
     public void afficherMarcheAVendreVente() {
+        List<Ressource> inventaire = carte.getJoueur().getInventaireRessources();
+
         // Vérifier si le joueur a des ressources à vendre
-        if (carte.getJoueur().getInventaireRessources().isEmpty()) {
+        if (inventaire.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Vous n'avez aucune ressource à vendre", "Aucune ressource",
             JOptionPane.INFORMATION_MESSAGE);
             return; // Ferme la méthode sans afficher la fenêtre
         }
 
+        // Créer une Map pour compter les occurrences de chaque ressource
+        Map<String, Integer> ressourceCount = new HashMap<>();
+        Map<String, Ressource> ressourceMap = new HashMap<>();
+
+        // Compter les ressources uniques
+        for (Ressource ressource : inventaire) {
+            String nomRessource = ressource.getNom();
+            ressourceCount.merge(nomRessource, 1, Integer::sum);
+            if (!ressourceMap.containsKey(nomRessource)) {
+                ressourceMap.put(nomRessource, ressource);
+            }
+        }
+
         // Création de la fenêtre de vente
         JDialog dialogueDetails = new JDialog(this, "Marché - Vente", true);
-        dialogueDetails.setLayout(new GridLayout(2, 1)); // Deux JPanels en dessous l'un de l'autre
+        dialogueDetails.setLayout(new BorderLayout(10, 10)); // Ajouter des marges entre les composants 
         dialogueDetails.setPreferredSize(new Dimension(500, 500));
     
-        // Exemple : Affichage des ressources du joueur pour la vente
-        JPanel panelRessources = new JPanel(new GridLayout(0, 1));
-        JScrollPane scrollPaneRessources = new JScrollPane();
-    
-        for (Ressource ressource : carte.getJoueur().getInventaireRessources()) {
-            JPanel ligneRessource = new JPanel(new BorderLayout());
-    
-            JLabel labelRessource = prepareLabel(ressource);
-            ligneRessource.add(labelRessource, BorderLayout.CENTER);
-    
-            JButton btnVendre = new JButton("Vendre");
-            btnVendre.addActionListener(new ActionListener() {
-                @Override
-                public void actionPerformed(ActionEvent e) {
+        // Panel du haut pour l'argent
+        JPanel topPanel = new JPanel();
+        topPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        JLabel argentLabel = new JLabel("Argent disponible : " + carte.getJoueur().getArgent() + " pièces", SwingConstants.CENTER);
+        argentLabel.setFont(new Font(argentLabel.getFont().getName(), Font.BOLD, 16));
+        topPanel.add(argentLabel);
+        dialogueDetails.add(topPanel, BorderLayout.NORTH);
 
-                        // Logique de vente ici
-                        carte.getJoueur().vendreRessource(ressource);
-                        JOptionPane.showMessageDialog(dialogueDetails, "Ressource vendue avec succès !");
-                        dialogueDetails.dispose();
-                        afficherMarcheAVendreVente();
+        // Panel central pour les ressources
+        JPanel panelRessources = new JPanel();
+        panelRessources.setLayout(new BoxLayout(panelRessources, BoxLayout.Y_AXIS));
+        JScrollPane scrollPaneRessources = new JScrollPane(panelRessources);
+        scrollPaneRessources.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
 
-                }
+        // Ajouter chaque type de ressource unique
+        for (Map.Entry<String, Integer> entry : ressourceCount.entrySet()) {
+            String nomRessource = entry.getKey();
+            int quantite = entry.getValue();
+            Ressource ressource = ressourceMap.get(nomRessource);
+
+            // Créer un panel pour chaque ressource
+            JPanel ligneRessource = new JPanel(new BorderLayout(5, 5));
+            ligneRessource.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
+
+            // Créer un panel pour l'image et le texte
+            JPanel infoPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+
+            // AJouter l'image
+            ImageIcon imageIcon = new ImageIcon("ressources/images/loot/" + nomRessource + ".png");
+            ImageIcon resizedIcon = new ImageIcon(imageIcon.getImage().getScaledInstance(50, 50, Image.SCALE_SMOOTH));
+            JLabel imageLabel = new JLabel(resizedIcon);
+            infoPanel.add(imageLabel);
+
+            // Ajouter le texte avec la quantité
+            JLabel textLabel = new JLabel(nomRessource + " (Quantité : " + quantite + ")");
+            infoPanel.add(textLabel);
+            ligneRessource.add(infoPanel, BorderLayout.CENTER);
+
+            // Panel pour les boutons
+            JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+
+            // Bouton pour vendre un seul
+            JButton btnVendreUn = new JButton("Vendre 1");
+            btnVendreUn.addActionListener(e -> {
+                carte.getJoueur().vendreRessource(ressource, 1);
+                dialogueDetails.dispose();
+                afficherMarcheAVendreVente();
             });
-    
-            ligneRessource.add(btnVendre, BorderLayout.EAST);
+            buttonPanel.add(btnVendreUn);
+
+            // Bouton pour tout vendre si quantité > 1
+            if (quantite > 1) {
+                JButton btnVendreTout = new JButton("Vendre tout (" + quantite + ")");
+                btnVendreTout.addActionListener(e -> {
+                    for (int i = 0; i < quantite; i++) {
+                        carte.getJoueur().vendreRessource(ressource, quantite);
+                    }
+                    dialogueDetails.dispose();
+                    afficherMarcheAVendreVente();
+                });
+                buttonPanel.add(btnVendreTout);
+            }
+
+            ligneRessource.add(buttonPanel, BorderLayout.EAST);
             panelRessources.add(ligneRessource);
+
+            // Ajouter un séparateur entre les ressources
+            if (ressourceCount.size() > 1) {
+                panelRessources.add(new JSeparator(SwingConstants.HORIZONTAL));
+            }
         }
-    
-        scrollPaneRessources.setViewportView(panelRessources);
-        dialogueDetails.add(scrollPaneRessources);
-    
-        // Deuxième JPanel pour d'autres options si nécessaire
-        JPanel panelOptions = new JPanel(new GridLayout(0, 1));
-        JScrollPane scrollPaneOptions = new JScrollPane();
-    
-        scrollPaneOptions.setViewportView(panelOptions);
-        dialogueDetails.add(scrollPaneOptions);
-    
+
+        dialogueDetails.add(scrollPaneRessources, BorderLayout.CENTER);
+
+        
+
+        // Bouton pour fermer
+        JPanel bottomPanel = new JPanel();
+        bottomPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        JButton btnFermer = new JButton("Fermer");
+        btnFermer.setPreferredSize(new Dimension(100, 30));
+        btnFermer.addActionListener(e -> dialogueDetails.dispose());
+        bottomPanel.add(btnFermer);
+        dialogueDetails.add(bottomPanel, BorderLayout.SOUTH);
+
         dialogueDetails.pack();
         dialogueDetails.setLocationRelativeTo(this);
         dialogueDetails.setVisible(true);
     }
-
+ 
     public void afficherInventaireMachine(int x, int y) {
         JDialog dialogueDetails = new JDialog(this, "Machines disponibles", true);
         dialogueDetails.setLayout(new GridLayout(2, 1)); // Deux JPanels en dessous l'un de l'autre
