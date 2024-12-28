@@ -13,6 +13,7 @@ public class Case implements Runnable{
     boolean estUneCaseRessource; // pour savoir si la cases est une case qui genere des ressource 
     boolean estExit;
     Ressource ressource;
+    boolean recolteBoutton;
     private Machine machine;
     Thread RessourceThread; // thread qui marche en parallèle avec le thread principal
     boolean runningRessource; // Pour savoir quand regénérer des ressources
@@ -29,7 +30,7 @@ public class Case implements Runnable{
         this.machine = null;
         this.ressource = null;
         this.runningRessource = false;
-
+        this.recolteBoutton = true;
         
     }
 

@@ -220,10 +220,11 @@ public class Affichage extends JFrame  implements Runnable{
                 ressource = "contient" + caseSelectionnee.getRessource().getNom();
 
                 // Bouton de Recolte
-                if (carte.nextJoueur(caseSelectionnee.getX(), caseSelectionnee.getY())) {
+                if (caseSelectionnee.recolteBoutton && carte.nextJoueur(caseSelectionnee.getX(), caseSelectionnee.getY())) {
                     JButton recolteBouton = new JButton("recolte");
                     recolteBouton.addActionListener(new ActionListener() {
                         public void actionPerformed(ActionEvent e) {
+                            caseSelectionnee.recolteBoutton = false;
                             if(caseSelectionnee.ressource.getTypeRecolte().equals("Laborieurse")){
                                 carte.getJoueur().setCanMove(false);
                             }

@@ -359,6 +359,7 @@ public class Carte {
 
 
     public void ajoutRessource(Case casse){
+        casse.recolteBoutton = true;
         joueur.getInventaireCraft().addRessource(casse.getRessource());
         casse.takeRessource();
         casse.startThread(); // on commence le thread de regeneration de ressource 
