@@ -1,4 +1,3 @@
-import javax.swing.SwingUtilities;
 
 public class Case implements Runnable{
     int x;
@@ -10,10 +9,11 @@ public class Case implements Runnable{
     boolean estUneCaseRessource; // pour savoir si la cases est une case qui genere des ressource 
     boolean estExit;
     Ressource ressource;
+    boolean recolteBoutton;
+    private Machine machine;
     Thread RessourceThread; // thread qui marche en parallèle avec le thread principal
     boolean runningRessource; // Pour savoir quand regénérer des ressources
-
-    private Machine machine;
+    
 
     public Case(int x, int y) {
         this.x = x;
@@ -26,6 +26,8 @@ public class Case implements Runnable{
         this.machine = null;
         this.ressource = null;
         this.runningRessource = false;
+        this.recolteBoutton = true;
+        
     }
 
     public void startThread(){
@@ -39,7 +41,10 @@ public class Case implements Runnable{
                 while(runningRessource){
             try{
                 Thread.sleep(this.ressource.getTempsRegeneration()); 
-                SwingUtilities.invokeLater(()-> regenererUneRessource()); // on realise cette fonction que quand le temps de regeneration de ressource est terminer 
+                synchronized(this){
+                    regenererUneRessource();
+                    runningRessource = false;
+                }
                 //System.out.println("regeneration ressource");
             }catch(InterruptedException e){
                 System.out.println("Interrupted");
@@ -54,6 +59,8 @@ public class Case implements Runnable{
         this.estOccupee = false;
         this.estOcupeeParJoeur = false;
         this.estMarche = false;
+        mach.setRunning(true);
+        mach.startThread();
     }
 
     public Machine retirerMachine() {
@@ -68,19 +75,26 @@ public class Case implements Runnable{
         this.estOccupee = true;
         this.ressource = ressource;
     }
-    //a enlever quand les recoltes labo et tempori sont realliser
-    public void takeRessource(){
+    
+    public synchronized void takeRessource(){
         this.estOccupee = false;
 
     }
+    public synchronized boolean isRessourceReady() {
+        return estOccupee && !runningRessource;
+    }
 
-    public void regenererUneRessource(){
+    public synchronized void regenererUneRessource(){
         if(this.estUneCaseRessource && !this.estOccupee){
             this.setRessource(this.ressource);
         }
         this.runningRessource = false; // quand la regeneration est faite on met running en pause pour arreter la regeneration inutile de ressource tt le temps;
+
     }
 
+    public String toString(){
+        return this.ressource.getNom();
+    }
 
 
     // Getters
@@ -90,7 +104,7 @@ public class Case implements Runnable{
     public boolean estOcupeeParJoeur(){return estOcupeeParJoeur;}
     public boolean estUneCaseRessource(){return estUneCaseRessource;}
     public boolean estMachine() {return estMachine;}
-    public boolean estMarche() {return estMarche;}
+    public boolean estMarche() {return this.estMarche;}
     public boolean estExit() {return estExit;}
     public Ressource getRessource() {return this.ressource;}
     public Machine getMachine() {return this.machine;}

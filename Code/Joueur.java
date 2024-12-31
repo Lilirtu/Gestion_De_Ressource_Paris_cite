@@ -1,4 +1,10 @@
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
 // Exception personnalisée pour le solde insuffisant
 class SoldeInsuffisantException extends Exception {
     public SoldeInsuffisantException(String message) {
@@ -20,7 +26,7 @@ public class Joueur {
     private boolean canMove;
 
     public Joueur(Case caseDepart){
-        this.argent = 900; // En attendant la fonction vendre
+        this.argent = 10000; // En attendant la fonction vendre
         this.caseActuelle = caseDepart;
         this.canMove = true;
         this.inventaireCraft = new InventaireCraft();
@@ -55,23 +61,21 @@ public class Joueur {
         }
     }
 
-    // Ramasser la machine se trouvant sur la case
-    public void ramasserMachine(Case caseSelec) {
-        if (caseSelec.estMachine() && caseSelec.getMachine() != null) {
-            inventaireCraft.addMachine(caseSelec.retirerMachine());
-        }
+    // Ramasser la machine
+    public void ramasserMachine(Machine mach) {
+            prendreStock(mach);
+            inventaireCraft.addMachine(mach);
     }
 
-    public void vendreRessource(Ressource res) /*throws RessourceInsuffisanteException*/ {
-        if (possedeRessource(res)) {
-            argent += res.getPrix();
-            inventaireCraft.removeRessource(res);
-        } /*
-        else {
-            throw new RessourceInsuffisanteException("Vous ne possédez pas cette ressource");
+    public void vendreRessource(Ressource res, int quantite) {
+        int nbVendus = 0;
+        for (Ressource r : new ArrayList<>(inventaireCraft.getRessources())) {
+            if (r.getNom().equals(res.getNom()) && nbVendus < quantite) {
+                argent += r.getPrix();
+                inventaireCraft.removeRessource(r);
+                nbVendus++;
+            }
         }
-             */
-        
     }
 
     public void poserMachine(Machine machine, Case caseSelec) {
@@ -95,6 +99,49 @@ public class Joueur {
             }
         }
         return false;
+    }
+
+    public void prendreStock(Machine mach){
+        for(int i=0; i<mach.getStockActuelle(); i++){
+            this.inventaireCraft.addRessource(mach.getCasesRessource().ressource);
+        }
+        mach.removeStock();
+        mach.setRunning(true);
+        mach.startThread();
+    }
+
+    // Compter les machines par type (récolteuse / usine) et par config
+    public int countMachine(String config) {
+        int count = 0;
+        // Créer une Map pour regrouper les machines par type
+        Map<String, Integer> machineGroups = new HashMap<>();
+        for (Machine machine : inventaireCraft.getMachine()) {
+            // Clé unique basée sur le nom et la configuration
+            String key = machine.getNom() + "-" + machine.getConfig();
+            machineGroups.merge(key, 1, Integer::sum);
+        }
+
+        // Liste pour stocker une instance unique de chaque ressource et machine
+        List<Machine> uniqueItems = new ArrayList<>();
+
+        // Ajouter une instance unique de chaque machine
+        Set<String> processedMachines = new HashSet<>();
+        for (Machine machine : inventaireCraft.getMachine()) {
+            String key = machine.getNom() + "-" + machine.getConfig();
+            if (!processedMachines.contains(key)) {
+                uniqueItems.add(machine);
+                processedMachines.add(key);
+            }
+        }
+        for (int i = 0; i < uniqueItems.size(); i++) {
+            if (i < uniqueItems.size()) {
+                Machine item = uniqueItems.get(i);
+                Machine machine = item;
+                String key = machine.getNom() + "-" + machine.getConfig();
+                count = machineGroups.get(key);
+            }
+        }
+        return count;
     }
 
     //Getter 
