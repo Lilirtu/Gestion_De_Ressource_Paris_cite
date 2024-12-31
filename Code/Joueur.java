@@ -1,5 +1,9 @@
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 // Exception personnalisée pour le solde insuffisant
 class SoldeInsuffisantException extends Exception {
@@ -104,6 +108,40 @@ public class Joueur {
         mach.removeStock();
         mach.setRunning(true);
         mach.startThread();
+    }
+
+    // Compter les machines par type (récolteuse / usine) et par config
+    public int countMachine(String config) {
+        int count = 0;
+        // Créer une Map pour regrouper les machines par type
+        Map<String, Integer> machineGroups = new HashMap<>();
+        for (Machine machine : inventaireCraft.getMachine()) {
+            // Clé unique basée sur le nom et la configuration
+            String key = machine.getNom() + "-" + machine.getConfig();
+            machineGroups.merge(key, 1, Integer::sum);
+        }
+
+        // Liste pour stocker une instance unique de chaque ressource et machine
+        List<Machine> uniqueItems = new ArrayList<>();
+
+        // Ajouter une instance unique de chaque machine
+        Set<String> processedMachines = new HashSet<>();
+        for (Machine machine : inventaireCraft.getMachine()) {
+            String key = machine.getNom() + "-" + machine.getConfig();
+            if (!processedMachines.contains(key)) {
+                uniqueItems.add(machine);
+                processedMachines.add(key);
+            }
+        }
+        for (int i = 0; i < uniqueItems.size(); i++) {
+            if (i < uniqueItems.size()) {
+                Machine item = uniqueItems.get(i);
+                Machine machine = item;
+                String key = machine.getNom() + "-" + machine.getConfig();
+                count = machineGroups.get(key);
+            }
+        }
+        return count;
     }
 
     //Getter 
