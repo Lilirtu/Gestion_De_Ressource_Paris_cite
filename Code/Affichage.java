@@ -854,95 +854,45 @@ public class Affichage extends JFrame  implements Runnable{
     }
 
     public void afficherEcranMachine(Machine mach, Case caseSelec) {
-        JDialog ecran = new JDialog(this,"ecranMachine",true);
-        ecran.setLayout(new GridLayout(3,1));
-        ecran.setSize(300, 100);
-        ecran.setLocationRelativeTo(this);
-        ecran.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-
-        // Panel pour les informations principales
-        JPanel infoPanel = new JPanel(new GridLayout(0, 1, 2, 2));
-        infoPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-
-        // Informations de la machine
-        JLabel typeMachine = new JLabel("Type de machine : " + mach.getNom() + " (" + mach.getConfig() + ")");
-        typeMachine.setFont(new Font(typeMachine.getFont().getName(), Font.BOLD, 14));
-        infoPanel.add(typeMachine);
-
-        // Barre de progression du stock
-        JProgressBar progressBar = new JProgressBar(0, mach.getStockMax());
-        progressBar.setValue(mach.getStockActuelle());
-        progressBar.setStringPainted(true);
-        progressBar.setString(mach.getStockActuelle() + " / " + mach.getStockMax());
-        infoPanel.add(new JLabel("Progression du stock :"));
-        infoPanel.add(progressBar);
-
-        // État de la machine
-        String etatMachine = mach.getEstCasse() ? "En panne" : "En fonctionnement";
-        JLabel etatLabel = new JLabel("État : " + etatMachine);
-        etatLabel.setForeground(mach.getEstCasse() ? Color.RED : new Color(0, 150, 0));
-        infoPanel.add(etatLabel);
-
-        ecran.add(infoPanel);
-
-        // Panel pour les boutons
-        JPanel buttonPanel = new JPanel(new GridLayout(0, 1, 5, 5));
-        buttonPanel.setBorder(BorderFactory.createEmptyBorder(5, 10, 10, 10));
-
-        // Bouton de rammassage de machine
-        JButton ramasser = new JButton("Ramasser machine");
-            ramasser.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                if (mach.getStockActuelle() > 0) {
-                    int recupere = mach.getStockActuelle();
-                    JOptionPane.showMessageDialog(ecran,
-                        "Vous avez récupéré " + recupere + " " + mach.getCasesRessource().getRessource().getNom(),
-                        "Récupération réussie",
-                        JOptionPane.INFORMATION_MESSAGE);
-                }
-                carte.ramasserMachine(caseSelec.getX(), caseSelec.getY());
-                ecran.dispose();
-                GrilleDuJeu();    
-            }
-        });
-        buttonPanel.add(ramasser);
-
-        // Bouton de changement de config
-        if (mach.getConfig().equals("polyvalente")) {
-            JButton changerConfig = new JButton("Changer la configuration");
-            changerConfig.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                if (mach.getStockActuelle() > 0) {
-                    int recupere = mach.getStockActuelle();
-                    JOptionPane.showMessageDialog(ecran,
-                        "Vous avez récupéré " + recupere + " " + mach.getCasesRessource().getRessource().getNom(),
-                        "Récupération réussie",
-                        JOptionPane.INFORMATION_MESSAGE);
-                        carte.getJoueur().prendreStock(mach);
-                }
-                try {
-                    afficherConfigPolyvalente((Recolteuse) mach);
-                } catch (Exception exception) {
-                    JOptionPane.showMessageDialog(ecran,
-                        "Erreur lors du changement",
-                        "Erreur",
-                        JOptionPane.INFORMATION_MESSAGE);
-                }
-                
-                ecran.dispose();
-                GrilleDuJeu();    
-            }
-        });
-        buttonPanel.add(changerConfig);
-        }
-
-        // Bouton de récupération du stock
-        if (mach.getStockActuelle() > 0) {
-            JButton prendreStock = new JButton("Récupérer les ressources (" + mach.getStockActuelle() + " disponibles)");
-            prendreStock.setEnabled(mach.getStockActuelle() > 0);
-            prendreStock.addActionListener(new ActionListener() {
+        if (mach.getNom().equals("recolteuse")) {
+            JDialog ecran = new JDialog(this,"ecranMachine",true);
+            ecran.setLayout(new GridLayout(3,1));
+            ecran.setSize(300, 100);
+            ecran.setLocationRelativeTo(this);
+            ecran.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+    
+            // Panel pour les informations principales
+            JPanel infoPanel = new JPanel(new GridLayout(0, 1, 2, 2));
+            infoPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+    
+            // Informations de la machine
+            JLabel typeMachine = new JLabel("Type de machine : " + mach.getNom() + " (" + mach.getConfig() + ")");
+            typeMachine.setFont(new Font(typeMachine.getFont().getName(), Font.BOLD, 14));
+            infoPanel.add(typeMachine);
+    
+            // Barre de progression du stock
+            JProgressBar progressBar = new JProgressBar(0, mach.getStockMax());
+            progressBar.setValue(mach.getStockActuelle());
+            progressBar.setStringPainted(true);
+            progressBar.setString(mach.getStockActuelle() + " / " + mach.getStockMax());
+            infoPanel.add(new JLabel("Progression du stock :"));
+            infoPanel.add(progressBar);
+    
+            // État de la machine
+            String etatMachine = mach.getEstCasse() ? "En panne" : "En fonctionnement";
+            JLabel etatLabel = new JLabel("État : " + etatMachine);
+            etatLabel.setForeground(mach.getEstCasse() ? Color.RED : new Color(0, 150, 0));
+            infoPanel.add(etatLabel);
+    
+            ecran.add(infoPanel);
+    
+            // Panel pour les boutons
+            JPanel buttonPanel = new JPanel(new GridLayout(0, 1, 5, 5));
+            buttonPanel.setBorder(BorderFactory.createEmptyBorder(5, 10, 10, 10));
+    
+            // Bouton de rammassage de machine
+            JButton ramasser = new JButton("Ramasser machine");
+                ramasser.addActionListener(new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent e) {
                     if (mach.getStockActuelle() > 0) {
@@ -952,40 +902,227 @@ public class Affichage extends JFrame  implements Runnable{
                             "Récupération réussie",
                             JOptionPane.INFORMATION_MESSAGE);
                     }
-                    carte.getJoueur().prendreStock(mach);
+                    carte.ramasserMachine(caseSelec.getX(), caseSelec.getY());
                     ecran.dispose();
-                    GrilleDuJeu();
+                    GrilleDuJeu();    
                 }
             });
-            buttonPanel.add(prendreStock);
-        }
-
-        // Bouton de réparation
-        if (mach.getEstCasse()) {
-            JButton reparer = new JButton("Réparer la machine");
-            reparer.setBackground(new Color(255, 200, 200));
-            reparer.addActionListener(new ActionListener() {
+            buttonPanel.add(ramasser);
+    
+            // Bouton de changement de config
+            if (mach.getConfig().equals("polyvalente")) {
+                JButton changerConfig = new JButton("Changer la configuration");
+                changerConfig.addActionListener(new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent e) {
-                    mach.doneerCoupDePier();
-                    JOptionPane.showMessageDialog(ecran,
-                        "La machine a été réparée.",
-                        "Réparation effectuée",
-                        JOptionPane.INFORMATION_MESSAGE);
+                    if (mach.getStockActuelle() > 0) {
+                        int recupere = mach.getStockActuelle();
+                        JOptionPane.showMessageDialog(ecran,
+                            "Vous avez récupéré " + recupere + " " + mach.getCasesRessource().getRessource().getNom(),
+                            "Récupération réussie",
+                            JOptionPane.INFORMATION_MESSAGE);
+                            carte.getJoueur().prendreStock(mach);
+                    }
+                    try {
+                        afficherConfigPolyvalente((Recolteuse) mach);
+                    } catch (Exception exception) {
+                        JOptionPane.showMessageDialog(ecran,
+                            "Erreur lors du changement",
+                            "Erreur",
+                            JOptionPane.INFORMATION_MESSAGE);
+                    }
+                    
                     ecran.dispose();
+                    GrilleDuJeu();    
                 }
             });
-            buttonPanel.add(reparer);
+            buttonPanel.add(changerConfig);
+            }
+    
+            // Bouton de récupération du stock
+            if (mach.getStockActuelle() > 0) {
+                JButton prendreStock = new JButton("Récupérer les ressources (" + mach.getStockActuelle() + " disponibles)");
+                prendreStock.setEnabled(mach.getStockActuelle() > 0);
+                prendreStock.addActionListener(new ActionListener() {
+                    @Override
+                    public void actionPerformed(ActionEvent e) {
+                        if (mach.getStockActuelle() > 0) {
+                            int recupere = mach.getStockActuelle();
+                            JOptionPane.showMessageDialog(ecran,
+                                "Vous avez récupéré " + recupere + " " + mach.getCasesRessource().getRessource().getNom(),
+                                "Récupération réussie",
+                                JOptionPane.INFORMATION_MESSAGE);
+                        }
+                        carte.getJoueur().prendreStock(mach);
+                        ecran.dispose();
+                        GrilleDuJeu();
+                    }
+                });
+                buttonPanel.add(prendreStock);
+            }
+    
+            // Bouton de réparation
+            if (mach.getEstCasse()) {
+                JButton reparer = new JButton("Réparer la machine");
+                reparer.setBackground(new Color(255, 200, 200));
+                reparer.addActionListener(new ActionListener() {
+                    @Override
+                    public void actionPerformed(ActionEvent e) {
+                        mach.doneerCoupDePier();
+                        JOptionPane.showMessageDialog(ecran,
+                            "La machine a été réparée.",
+                            "Réparation effectuée",
+                            JOptionPane.INFORMATION_MESSAGE);
+                        ecran.dispose();
+                    }
+                });
+                buttonPanel.add(reparer);
+            }
+    
+            // Bouton pour fermer
+            JButton fermer = new JButton("Fermer");
+            fermer.addActionListener(e -> ecran.dispose());
+            buttonPanel.add(fermer);
+    
+            ecran.add(buttonPanel);
+            ecran.pack();
+            ecran.setVisible(true);
         }
-
-        // Bouton pour fermer
-        JButton fermer = new JButton("Fermer");
-        fermer.addActionListener(e -> ecran.dispose());
-        buttonPanel.add(fermer);
-
-        ecran.add(buttonPanel);
-        ecran.pack();
-        ecran.setVisible(true);
+        else if (mach.getNom().equals("usine")) {
+            JDialog ecran = new JDialog(this,"ecranMachine",true);
+            ecran.setLayout(new GridLayout(3,1));
+            ecran.setSize(300, 100);
+            ecran.setLocationRelativeTo(this);
+            ecran.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+    
+            // Panel pour les informations principales
+            JPanel infoPanel = new JPanel(new GridLayout(0, 1, 2, 2));
+            infoPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+    
+            // Informations de la machine
+            JLabel typeMachine = new JLabel("Type de machine : " + mach.getNom() + " (" + mach.getConfig() + ")");
+            typeMachine.setFont(new Font(typeMachine.getFont().getName(), Font.BOLD, 14));
+            infoPanel.add(typeMachine);
+    
+            // Barre de progression du stock
+            JProgressBar progressBar = new JProgressBar(0, mach.getStockMax());
+            progressBar.setValue(mach.getStockActuelle());
+            progressBar.setStringPainted(true);
+            progressBar.setString(mach.getStockActuelle() + " / " + mach.getStockMax());
+            infoPanel.add(new JLabel("Progression du stock :"));
+            infoPanel.add(progressBar);
+    
+            // État de la machine
+            String etatMachine = mach.getEstCasse() ? "En panne" : "En fonctionnement";
+            JLabel etatLabel = new JLabel("État : " + etatMachine);
+            etatLabel.setForeground(mach.getEstCasse() ? Color.RED : new Color(0, 150, 0));
+            infoPanel.add(etatLabel);
+    
+            ecran.add(infoPanel);
+    
+            // Panel pour les boutons
+            JPanel buttonPanel = new JPanel(new GridLayout(0, 1, 5, 5));
+            buttonPanel.setBorder(BorderFactory.createEmptyBorder(5, 10, 10, 10));
+    
+            // Bouton de rammassage de machine
+            JButton ramasser = new JButton("Ramasser machine");
+                ramasser.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    if (mach.getStockActuelle() > 0) {
+                        int recupere = mach.getStockActuelle();
+                        JOptionPane.showMessageDialog(ecran,
+                            "Vous avez récupéré " + recupere + " " + mach.getCasesRessource().getRessource().getNom(),
+                            "Récupération réussie",
+                            JOptionPane.INFORMATION_MESSAGE);
+                    }
+                    carte.ramasserMachine(caseSelec.getX(), caseSelec.getY());
+                    ecran.dispose();
+                    GrilleDuJeu();    
+                }
+            });
+            buttonPanel.add(ramasser);
+    
+            // Bouton de changement de config
+            if (mach.getConfig().equals("polyvalente")) {
+                JButton changerConfig = new JButton("Changer la configuration");
+                changerConfig.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    if (mach.getStockActuelle() > 0) {
+                        int recupere = mach.getStockActuelle();
+                        JOptionPane.showMessageDialog(ecran,
+                            "Vous avez récupéré " + recupere + " " + mach.getCasesRessource().getRessource().getNom(),
+                            "Récupération réussie",
+                            JOptionPane.INFORMATION_MESSAGE);
+                            carte.getJoueur().prendreStock(mach);
+                    }
+                    try {
+                        afficherConfigPolyvalente((Recolteuse) mach);
+                    } catch (Exception exception) {
+                        JOptionPane.showMessageDialog(ecran,
+                            "Erreur lors du changement",
+                            "Erreur",
+                            JOptionPane.INFORMATION_MESSAGE);
+                    }
+                    
+                    ecran.dispose();
+                    GrilleDuJeu();    
+                }
+            });
+            buttonPanel.add(changerConfig);
+            }
+    
+            // Bouton de récupération du stock
+            if (mach.getStockActuelle() > 0) {
+                JButton prendreStock = new JButton("Récupérer les ressources (" + mach.getStockActuelle() + " disponibles)");
+                prendreStock.setEnabled(mach.getStockActuelle() > 0);
+                prendreStock.addActionListener(new ActionListener() {
+                    @Override
+                    public void actionPerformed(ActionEvent e) {
+                        if (mach.getStockActuelle() > 0) {
+                            int recupere = mach.getStockActuelle();
+                            JOptionPane.showMessageDialog(ecran,
+                                "Vous avez récupéré " + recupere + " " + mach.getCasesRessource().getRessource().getNom(),
+                                "Récupération réussie",
+                                JOptionPane.INFORMATION_MESSAGE);
+                        }
+                        carte.getJoueur().prendreStock(mach);
+                        ecran.dispose();
+                        GrilleDuJeu();
+                    }
+                });
+                buttonPanel.add(prendreStock);
+            }
+    
+            // Bouton de réparation
+            if (mach.getEstCasse()) {
+                JButton reparer = new JButton("Réparer la machine");
+                reparer.setBackground(new Color(255, 200, 200));
+                reparer.addActionListener(new ActionListener() {
+                    @Override
+                    public void actionPerformed(ActionEvent e) {
+                        mach.doneerCoupDePier();
+                        JOptionPane.showMessageDialog(ecran,
+                            "La machine a été réparée.",
+                            "Réparation effectuée",
+                            JOptionPane.INFORMATION_MESSAGE);
+                        ecran.dispose();
+                    }
+                });
+                buttonPanel.add(reparer);
+            }
+    
+            // Bouton pour fermer
+            JButton fermer = new JButton("Fermer");
+            fermer.addActionListener(e -> ecran.dispose());
+            buttonPanel.add(fermer);
+    
+            ecran.add(buttonPanel);
+            ecran.pack();
+            ecran.setVisible(true);
+        }
+        
     }
 
 
