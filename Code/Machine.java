@@ -84,6 +84,14 @@ public class Machine implements Runnable{
         }
     }
 
+    public void ajouterRessource(Ressource ressource) {
+        inventaire.addRessource(ressource);
+    }
+
+    public void retirerRessource(Ressource ressource) {
+        inventaire.removeRessource(ressource);
+    }
+
     public boolean stockMaxAttein(){
         return this.stockActuel>=this.stockMax;
     }
@@ -93,7 +101,7 @@ public class Machine implements Runnable{
         if(!this.stockMaxAttein()){
             if(cases.estOccupee){
                 cases.takeRessource();
-                this.stockActuel++;
+                ajoutAuStock();
                 cases.startThread();
 
             }
@@ -110,6 +118,10 @@ public class Machine implements Runnable{
         this.estCassee = false;
         this.runningMachine  = true;
         this.startThread();
+    }
+
+    public void ajoutAuStock() {
+        stockActuel++;
     }
 
     // Getters

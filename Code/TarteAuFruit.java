@@ -14,4 +14,9 @@ public class TarteAuFruit extends Recette{
         ingredient.add(new Ingredient<Ressource,Integer>(new Fraise(),2));
         return ingredient;
     }
+
+    @Override
+    public String getNom() {
+        return "Tarte aux fruits";
+    }
 }

@@ -14,4 +14,9 @@ public class BijouxAuDiament extends Recette{
         return ingredient;
     }
 
+    @Override
+    public String getNom() {
+        return "Bijoux en diamant";
+    }
+
 }

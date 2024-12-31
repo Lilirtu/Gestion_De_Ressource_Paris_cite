@@ -13,5 +13,10 @@ public class JusDeFruit extends Recette{
         ingredient.add(new Ingredient<Ressource,Integer>(new Cerise(),3));
         return ingredient;
     }
+
+    @Override
+    public String getNom() {
+        return "Jus de fruits";
+    }
 }
 // 5 fraises, 3 cerises

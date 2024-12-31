@@ -14,4 +14,9 @@ public class Pioche extends Recette{
         ingredient.add(new Ingredient<Ressource,Integer>(new Diamant(),1));
         return ingredient;
     }
+
+    @Override
+    public String getNom() {
+        return "Pioche";
+    }
 }

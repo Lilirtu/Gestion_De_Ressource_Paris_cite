@@ -27,6 +27,14 @@ public abstract class Ressource {
         this.available = b;
     }
 
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if ((obj == null) || getClass() != obj.getClass()) return false;
+        Ressource ressource = (Ressource) obj;
+        return this.nom.equals(ressource.nom);
+    }
+
     public abstract String getType(); // Méthode abstraite pour forcer les sous-classes à définir leur type
 
     public abstract String getTypeRecolte();

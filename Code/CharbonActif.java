@@ -13,4 +13,9 @@ public class CharbonActif extends Recette{
         ingredient.add(new Ingredient<Ressource,Integer>(new Fer(),1));
         return ingredient;
     }
+
+    @Override
+    public String getNom() {
+        return "Charbon actif";
+    }
 }

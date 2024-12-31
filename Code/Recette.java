@@ -1,4 +1,3 @@
-import java.util.ArrayList;
 import java.util.List;
 
 public class Recette {
@@ -40,5 +39,6 @@ public class Recette {
     public String toString(){
         return this.nom;
     }
+    
     
 }

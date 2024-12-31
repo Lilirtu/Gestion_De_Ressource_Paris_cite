@@ -1,32 +1,73 @@
 public class Usine extends Machine{
+    Recette recetteChoisie;
 
     public Usine(String config) throws ConfigurationInvalideException {
         super("usine", config, new InventaireCraft(), prixConfig(config), stockConfig(config), tempsConfig(config));
+    }
+
+    public void setRecette(Recette rec) {
+        recetteChoisie = rec;
+    }
+
+    public boolean aIngredients() {
+        for (Ingredient<Ressource, Integer> ing : recetteChoisie.getListIngredients()) {
+            if (getInventaire().compteRessource(ing.getRessource()) < ing.getQuantite()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public void creerRecette() {
+        if (aIngredients()) {
+            getInventaire().addRecette(recetteChoisie);
+            ajoutAuStock();
+            // On retire les ressources utilisées
+            for (Ingredient<Ressource, Integer> ing : recetteChoisie.getListIngredients()) {
+                for (int i = 0; i < ing.getQuantite(); i++) {
+                    getInventaire().removeRessource(ing.getRessource());
+                }
+            }
+        }
+    }
+
+    public int recetteCount() {
+        int count = 0;
+        for (Recette recette : getInventaire().getRecette()) {
+            count += getInventaire().compteRecette(recette);
+        }
+        return count;
     }
 
     public boolean peutEtrePlacee(Case caseVisee) {
         return (caseVisee.estOccupee() || caseVisee.estMachine() || caseVisee.estMarche() || caseVisee.estOcupeeParJoeur());
     }
 
-    public void changerConfig(String config) throws ConfigurationInvalideException{
+    // Changer de configuration pour les machines polyvalentes
+    public void changerConfig(String config) {
         if (this.getConfig().equals("polyvalente")) {
-            if (canConfigLike(config)) {
-                switch (config) {
-                    case "fragile" :
-                        this.setStockMax(25);
-                        break;
-                    case "rapide" :
-                        this.setStockMax(15);
-                        break;
-                    case "basique" :
-                        this.setStockMax(25);
-                        break;
-                    case "xl" :
-                        this.setStockMax(60);
-                    default:
-                        throw new AssertionError();
-                }
+            int nvStock = 0;
+            int nvTemps = 0;
+            switch (config.toLowerCase()) {
+                case "basique":
+                    nvStock = 25;
+                    nvTemps = 5000;
+                    break;
+                case "rapide":
+                    nvStock = 15;
+                    nvTemps = 2000;
+                    break;
+                case "xl":
+                    nvStock = 60;
+                    nvTemps = 6000;
+                    break;
+                case "fragile":
+                    nvStock = 25;
+                    nvTemps = 5000;
+                    break;
             }
+            setStockMax(nvStock);
+            setTemps(nvTemps);
         }
     }
 
@@ -118,5 +159,8 @@ public class Usine extends Machine{
                 throw new ConfigurationInvalideException("Configuration non reconnue : " + config);
         }
     }
+
+    // Getter
+    public Recette getRecetteChoisie() {return recetteChoisie;}
 
 }

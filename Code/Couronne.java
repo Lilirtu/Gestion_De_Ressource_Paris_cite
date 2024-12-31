@@ -14,4 +14,9 @@ public class Couronne extends Recette{
         ingredient.add(new Ingredient<Ressource,Integer>(new Pomme(),1));
         return ingredient;
     }
+
+    @Override
+    public String getNom() {
+        return "Couronne";
+    }
 }

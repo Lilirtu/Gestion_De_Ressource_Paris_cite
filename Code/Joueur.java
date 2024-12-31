@@ -63,8 +63,8 @@ public class Joueur {
 
     // Ramasser la machine
     public void ramasserMachine(Machine mach) {
-            prendreStock(mach);
-            inventaireCraft.addMachine(mach);
+        prendreStock(mach);
+        inventaireCraft.addMachine(mach);
     }
 
     public void vendreRessource(Ressource res, int quantite) {
@@ -85,7 +85,7 @@ public class Joueur {
 
     public boolean possedeRessource(Ressource res) {
         for (Ressource r : inventaireCraft.getRessources()) {
-            if (r == res) {
+            if (r.equals(res)) {
                 return true;
             }
         }
@@ -102,12 +102,32 @@ public class Joueur {
     }
 
     public void prendreStock(Machine mach){
-        for(int i=0; i<mach.getStockActuelle(); i++){
-            this.inventaireCraft.addRessource(mach.getCasesRessource().ressource);
+        if (mach.getNom().equals("recolteuse")) {
+            for(int i = 0; i < mach.getStockActuelle(); i++){
+                this.inventaireCraft.addRessource(mach.getCasesRessource().ressource);
+            }
+            mach.removeStock();
+            mach.setRunning(true);
+            mach.startThread();
+        } else {
+            Usine machine = (Usine) mach;
+            // Prendre toutes les ressources dans la machine
+            for(Ressource ressource : mach.getInventaire().getRessources()){
+                this.inventaireCraft.addRessource(ressource);
+                mach.getInventaire().removeRessource(ressource);
+            }
+            // Prendre toutes les potentielles recettes créées
+            for (Recette recette : machine.getInventaire().getRecette()) {
+                inventaireCraft.addRecette(recette);
+                machine.getInventaire().removeRecette(recette);
+            }
         }
-        mach.removeStock();
-        mach.setRunning(true);
-        mach.startThread();
+
+    }
+
+    // Compter une ressource spécifique
+    public int compterRessource(Ressource ressource) {
+        return inventaireCraft.compteRessource(ressource);
     }
 
     // Compter les machines par type (récolteuse / usine) et par config
@@ -142,6 +162,36 @@ public class Joueur {
             }
         }
         return count;
+    }
+
+    public boolean canCraft(Recette recette) {
+        for (Ingredient<Ressource, Integer> ing : recette.getListIngredients()) {
+            // Si le joueur ne possède aucune instance d'une ressource nécessaire au craft
+            if (!possedeRessource(ing.getRessource())) {return false;}
+            else {
+                // Si le joueur possède un nombre trop bas de ressources nécessaires
+                if (inventaireCraft.compteRessource(ing.getRessource()) < ing.getQuantite()) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    public boolean peutMettreRessources(Recette recette) {
+        for (Ingredient<Ressource, Integer> ing : recette.getListIngredients()) {
+            // Si le joueur possède au moins une ressource nécessaire au craft il peut mettre dans la machine
+            if (possedeRessource(ing.getRessource())) {return true;}
+        }
+        return false;
+    }
+
+    public void ajouterRessource(Ressource ressource) {
+        inventaireCraft.addRessource(ressource);
+    }
+
+    public void retirerRessource(Ressource ressource) {
+        inventaireCraft.removeRessource(ressource);
     }
 
     //Getter 
