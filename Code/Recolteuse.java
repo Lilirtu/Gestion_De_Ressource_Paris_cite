@@ -7,7 +7,7 @@ class ConfigurationInvalideException extends Exception {
 
 public class Recolteuse extends Machine {
     public Recolteuse(String config) throws ConfigurationInvalideException {
-        super("recolteuse", config, new InventaireCraft(), prixConfig(config), stockConfig(config));
+        super("recolteuse", config, new InventaireCraft(), prixConfig(config), stockConfig(config), tempsConfig(config));
     }
 
 
@@ -18,30 +18,36 @@ public class Recolteuse extends Machine {
     }
 
 
-    // TODO : Changer les temps de fonctions de la machine
     // Changer de configuration pour les machines polyvalentes
-    public void changerConfig(String config) throws ConfigurationInvalideException{
+    public void changerConfig(String config) {
         if (this.getConfig().equals("polyvalente")) {
-            if (canConfigLike(config)) {
-                switch (config) {
-                    case "fragile" :
-                        this.setStockMax(25);
-                        break;
-                    case "rapide" :
-                        this.setStockMax(15);
-                        break;
-                    case "basique" :
-                        this.setStockMax(25);
-                        break;
-                    case "xl" :
-                        this.setStockMax(60);
-                    default:
-                        throw new AssertionError();
-                }
+            int nvStock = 0;
+            int nvTemps = 0;
+            switch (config.toLowerCase()) {
+                case "basique":
+                    nvStock = 25;
+                    nvTemps = 5000;
+                    break;
+                case "rapide":
+                    nvStock = 15;
+                    nvTemps = 2000;
+                    break;
+                case "xl":
+                    nvStock = 60;
+                    nvTemps = 6000;
+                    break;
+                case "fragile":
+                    nvStock = 25;
+                    nvTemps = 5000;
+                    break;
             }
+            setStockMax(nvStock);
+            setTemps(nvTemps);
         }
     }
 
+
+    // Pas utile pour l'instant, à voir si on garde
     // Vérifier qu'on peut changer de config pour les machines polyvalentes
     public boolean canConfigLike(String config) throws ConfigurationInvalideException {
         if (config == null) {
@@ -109,5 +115,25 @@ public class Recolteuse extends Machine {
         }
     }
 
-    // TODO : Configuration du temps mis
+    // Configuration du temps mis par la machine
+    private static int tempsConfig(String config) throws ConfigurationInvalideException {
+        if (config == null) {
+            throw new IllegalArgumentException("La configuration ne peut pas être null");
+        }
+
+        switch (config.toLowerCase()) {
+            case "basique":
+                return 5000;
+            case "rapide":
+                return 2000;
+            case "xl":
+                return 6000;
+            case "fragile":
+                return 5000;
+            case "polyvalente":
+                return 5000;
+            default:
+                throw new ConfigurationInvalideException("Configuration non reconnue : " + config);
+        }
+    }
 }

@@ -1,7 +1,5 @@
 import java.util.Random;
 
-import javax.swing.SwingUtilities;
-
 
 public class Machine implements Runnable{
     final private String nom;
@@ -10,14 +8,14 @@ public class Machine implements Runnable{
     private boolean estCassee;
     private int prix;
     private Case casesRessource;
-    // TODO Mettre un attribut qui représentera le temps de fonction d'une machine
+    private int tempsMis; // Temps qu'une machine prend pour faire une recette / récolter une ressource
     private int stockMax;
     private int stockActuel;
     private Thread MachineThread;
     private boolean runningMachine;
 
 
-    public Machine(String nom, String typeConfig,  InventaireCraft i, int price, int stockMax) {
+    public Machine(String nom, String typeConfig,  InventaireCraft i, int price, int stockMax, int temps) {
         this.nom = nom;
         this.typeConfig = typeConfig;
         this.inventaire = i;
@@ -26,7 +24,9 @@ public class Machine implements Runnable{
         this.runningMachine = false;
         this.stockMax = stockMax;
         this.stockActuel = 0;
+        this.tempsMis = temps;
     }
+
 
     public void startThread(){
         MachineThread = new Thread(this);
@@ -39,20 +39,8 @@ public class Machine implements Runnable{
                         try {
                            Thread.sleep(4000);
                             if(getNom().equals("recolteuse")){
-                                if(this.getConfig().equals("basique")||this.getConfig().equals("xl")){
-                                    Thread.sleep(5000);
-                                    synchronized(casesRessource){
-                                        if(casesRessource.isRessourceReady()){
-                                            casesRessource.takeRessource();
-                                            this.stockActuel++;
-                                            casesRessource.runningRessource = true;
-                                            casesRessource.startThread();
-                                            this.continuer();
-                                        }
-                                    }
-                                } 
-                                else if(this.getConfig().equals("fragile")){
-                                    Thread.sleep(5000);
+                                if(this.getConfig().equals("fragile")){
+                                    Thread.sleep(tempsMis);
                                     synchronized(casesRessource){
                                         if(casesRessource.isRessourceReady()){
                                             casesRessource.takeRessource();
@@ -64,7 +52,9 @@ public class Machine implements Runnable{
                                         }
                                     }
                                 } 
-                                else if(this.getConfig().equals("rapide")){
+
+                                else {
+                                    Thread.sleep(tempsMis);
                                     synchronized(casesRessource){
                                         if(casesRessource.isRessourceReady()){
                                             casesRessource.takeRessource();
@@ -134,6 +124,7 @@ public class Machine implements Runnable{
 
     // Setters
     public void setStockMax(int max) {stockMax = max;}
+    public void setTemps(int temps) {tempsMis = temps;}
     public void setRunning(boolean b){this.runningMachine = b;}
     public void removeStock(){this.stockActuel=0;}
     public void configCasesRessource(Case cases){

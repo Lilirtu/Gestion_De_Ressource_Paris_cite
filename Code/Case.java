@@ -1,7 +1,3 @@
-import java.awt.List;
-import java.util.ArrayList;
-
-import javax.swing.SwingUtilities;
 
 public class Case implements Runnable{
     int x;
@@ -108,7 +104,7 @@ public class Case implements Runnable{
     public boolean estOcupeeParJoeur(){return estOcupeeParJoeur;}
     public boolean estUneCaseRessource(){return estUneCaseRessource;}
     public boolean estMachine() {return estMachine;}
-    public boolean estMarche() {return estMarche;}
+    public boolean estMarche() {return this.estMarche;}
     public boolean estExit() {return estExit;}
     public Ressource getRessource() {return this.ressource;}
     public Machine getMachine() {return this.machine;}
