@@ -1193,7 +1193,7 @@ public class Affichage extends JFrame  implements Runnable{
         fenetre.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
 
         // Panneau des ressources du joueur
-        JPanel panelJoueur = new JPanel(new BorderLayout());
+        JPanel panelJoueur = new JPanel(new GridLayout(0, 1));
         panelJoueur.setBorder(BorderFactory.createTitledBorder("Ressource du joueur"));
         
         // Ajouter les boutons pour chaque ressource du joueur
@@ -1241,13 +1241,22 @@ public class Affichage extends JFrame  implements Runnable{
         }
 
         // Panneau des ressources de la machine
-        JPanel panelMachine = new JPanel(new BorderLayout());
+        JPanel panelMachine = new JPanel(new GridLayout(0, 1));
         panelMachine.setBorder(BorderFactory.createTitledBorder("Ressources de la machine"));
         
-        // Ajouter les boutons pour chaque ressource de la machine
+        // Créer une Map pour compter les occurrences de chaque ressource
+        Map<Ressource, Integer> ressourceCount = new HashMap<>();
         for (Ressource ressource : machine.getInventaire().getRessources()) {
+            ressourceCount.put(ressource, ressourceCount.getOrDefault(ressource, 0) + 1);
+        }
+
+        // Ajouter les boutons pour chaque ressource de la machine
+        for (Map.Entry<Ressource, Integer> entry : ressourceCount.entrySet()) {
+            Ressource ressource = entry.getKey();
+            int quantite = entry.getValue();
+
             JPanel ressourcePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-            JLabel labelRessource = new JLabel(ressource.getNom() + " (Quantité : " + machine.getInventaire().compteRessource(ressource) + ")");
+            JLabel labelRessource = new JLabel(ressource.getNom() + " (Quantité : " + quantite + ")");
             
             // Image de la ressource
             ImageIcon imageIcon = new ImageIcon("ressources/images/loot/" + ressource.getNom() + ".png");
@@ -1260,14 +1269,14 @@ public class Affichage extends JFrame  implements Runnable{
             boutonRetirer.setPreferredSize(new Dimension(80, 30));
 
             boutonRetirer.addActionListener(e -> {
-                int maxQuantite = machine.getInventaire().compteRessource(ressource);
+                int maxQuantite = quantite;
                 String input = JOptionPane.showInputDialog(fenetre,
                 "Combien de ressources souhaitez-vous retirer . (1-" + maxQuantite + ")", 1);
 
                 try {
-                    int quantite = Integer.parseInt(input);
-                    if (quantite >= 1 && quantite <= maxQuantite) {
-                        for (int i = 0; i < quantite; i++) {
+                    int quantiteDemandee = Integer.parseInt(input);
+                    if (quantiteDemandee >= 1 && quantiteDemandee <= maxQuantite) {
+                        for (int i = 0; i < quantiteDemandee; i++) {
                             machine.retirerRessource(ressource);
                             carte.getJoueur().ajouterRessource(ressource);
                         }
