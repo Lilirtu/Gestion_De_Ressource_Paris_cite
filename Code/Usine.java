@@ -9,9 +9,17 @@ public class Usine extends Machine{
         recetteChoisie = rec;
     }
 
+
+    @Override
+    public void startThread(){
+        MachineThread = new Thread(this);
+        MachineThread.start();
+    }
+
     @Override
     public void run() {
         while(runningMachine && !estCassee) {
+            System.out.println("Création de recette");
             try {
                 Thread.sleep(2000);
                 // Si la recette n'est pas instantanée, on endort le thread
@@ -25,7 +33,7 @@ public class Usine extends Machine{
                 creerRecette(); // Si elle a les ingrédients, créer la recette
 
                 // Temps de récupération de la machine 
-                int tempsRecup = 100000 - (tempsMis * 1000);
+                int tempsRecup = 10000 - (tempsMis * 1000);
                 Thread.sleep(tempsRecup);
 
                 if (getConfig().equals("fragile")) {
@@ -36,8 +44,10 @@ public class Usine extends Machine{
             } catch (InterruptedException e) {
                 System.out.println("Interrupted");
                 e.printStackTrace();
+                break;
             }
         }
+        System.out.println("Thread arrêté");
     }
 
     public boolean aIngredients() {
@@ -58,6 +68,7 @@ public class Usine extends Machine{
             for (Ingredient<Ressource, Integer> ing : recetteChoisie.getListIngredients()) {
                 for (int i = 0; i < ing.getQuantite(); i++) {
                     getInventaire().removeRessource(ing.getRessource());
+                    soustraireAuStock();
                 }
             }
         }
@@ -195,6 +206,8 @@ public class Usine extends Machine{
     }
 
     // Getter
+    @Override
+    public String getType() {return "Usine";}
     public Recette getRecetteChoisie() {return recetteChoisie;}
 
 }

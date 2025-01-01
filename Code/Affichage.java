@@ -216,6 +216,11 @@ public class Affichage extends JFrame  implements Runnable{
         else if (caseSelectionnee.estMarche() && carte.nextJoueur(caseSelectionnee.getX(), caseSelectionnee.getY())) {afficherChoixAchatVente();}
 
         else if (caseSelectionnee.estMachine()) {
+            if (caseSelectionnee.getMachine().getType().equals("Usine")) {
+                Usine mach = (Usine) caseSelectionnee.getMachine();
+                mach.setRunning(mach.aIngredients());
+                mach.startThread();
+            }
             afficherEcranMachine(caseSelectionnee.getMachine(), caseSelectionnee);
 
             // Dimensionnement et affichage
@@ -1085,8 +1090,8 @@ public class Affichage extends JFrame  implements Runnable{
                             "Récupération réussie",
                             JOptionPane.INFORMATION_MESSAGE);
                     }
-                    carte.ramasserMachine(caseSelec.getX(), caseSelec.getY());
                     ecran.dispose();
+                    carte.ramasserMachine(caseSelec.getX(), caseSelec.getY());
                     GrilleDuJeu();    
                 }
             });
@@ -1123,8 +1128,8 @@ public class Affichage extends JFrame  implements Runnable{
             }
     
             // Bouton de récupération du stock
-            if (mach.getStockActuelle() > 0) {
-                JButton prendreStock = new JButton("Récupérer les ressources (" + mach.getStockActuelle() + " disponibles)");
+            if (!mach.getInventaire().getRecette().isEmpty()) {
+                JButton prendreStock = new JButton("Récupérer les recettes créées (" + mach.recetteCount() + " disponibles)");
                 prendreStock.setEnabled(mach.getStockActuelle() > 0);
                 prendreStock.addActionListener(new ActionListener() {
                     @Override
@@ -1136,7 +1141,7 @@ public class Affichage extends JFrame  implements Runnable{
                                 "Récupération réussie",
                                 JOptionPane.INFORMATION_MESSAGE);
                         }
-                        carte.getJoueur().prendreStock(mach);
+                        carte.getJoueur().prendreRecettes(mach);
                         ecran.dispose();
                         GrilleDuJeu();
                     }

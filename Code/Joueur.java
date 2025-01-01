@@ -117,12 +117,18 @@ public class Joueur {
                 mach.getInventaire().removeRessource(ressource);
             }
             // Prendre toutes les potentielles recettes créées
-            for (Recette recette : machine.getInventaire().getRecette()) {
-                inventaireCraft.addRecette(recette);
-                machine.getInventaire().removeRecette(recette);
-            }
+            prendreRecettes(mach);
         }
 
+    }
+
+    public void prendreRecettes(Machine mach) {
+        List<Recette> recettesTemp = new ArrayList<>(mach.getInventaire().getRecette());
+        for (Recette recette : recettesTemp) {
+            inventaireCraft.addRecette(recette);
+            mach.getInventaire().removeRecette(recette);
+            mach.soustraireAuStock();
+        }
     }
 
     // Compter une ressource spécifique

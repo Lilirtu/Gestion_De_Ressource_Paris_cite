@@ -38,7 +38,7 @@ public class Case implements Runnable{
     // commentaire 
     @Override
     public void run() {
-                while(runningRessource){
+        while(runningRessource) {
             try{
                 Thread.sleep(this.ressource.getTempsRegeneration()); 
                 synchronized(this){

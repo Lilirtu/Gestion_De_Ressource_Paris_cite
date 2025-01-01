@@ -143,6 +143,7 @@ public class Machine implements Runnable{
     public int getStockActuelle(){return stockActuel;}
     public Case getCasesRessource(){return this.casesRessource;}
     public boolean getEstCasse(){return this.estCassee;}
+    public String getType() {return "Machine";}
 
     // Setters
     public void setStockMax(int max) {stockMax = max;}
