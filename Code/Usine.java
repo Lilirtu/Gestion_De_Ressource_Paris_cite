@@ -9,6 +9,37 @@ public class Usine extends Machine{
         recetteChoisie = rec;
     }
 
+    @Override
+    public void run() {
+        while(runningMachine && !estCassee) {
+            try {
+                Thread.sleep(2000);
+                // Si la recette n'est pas instantanée, on endort le thread
+                if (!(recetteChoisie.getTypeRecettes().equals("Instantane"))) {
+                    int tempsPreparation = recetteChoisie.getTempsDePreparation();
+                    int tempsTotal = tempsPreparation / tempsMis;
+
+                    // Machine qui prépare
+                    Thread.sleep(tempsTotal);
+                }
+                creerRecette(); // Si elle a les ingrédients, créer la recette
+
+                // Temps de récupération de la machine 
+                int tempsRecup = 100000 - (tempsMis * 1000);
+                Thread.sleep(tempsRecup);
+
+                if (getConfig().equals("fragile")) {
+                    machineCasse(); // 20% de chance que la machine se casse
+                }
+                continuer(); // Vérifie que le stock n'est pas plein
+                
+            } catch (InterruptedException e) {
+                System.out.println("Interrupted");
+                e.printStackTrace();
+            }
+        }
+    }
+
     public boolean aIngredients() {
         for (Ingredient<Ressource, Integer> ing : recetteChoisie.getListIngredients()) {
             if (getInventaire().compteRessource(ing.getRessource()) < ing.getQuantite()) {
@@ -20,6 +51,7 @@ public class Usine extends Machine{
 
     public void creerRecette() {
         if (aIngredients()) {
+            runningMachine = true;
             getInventaire().addRecette(recetteChoisie);
             ajoutAuStock();
             // On retire les ressources utilisées
@@ -29,6 +61,7 @@ public class Usine extends Machine{
                 }
             }
         }
+        runningMachine = false;
     }
 
     public int recetteCount() {
@@ -139,6 +172,7 @@ public class Usine extends Machine{
     }
 
     // Configuration du temps mis par la machine
+    // Temps en moins par rapport au temps de préparation de la recette
     private static int tempsConfig(String config) throws ConfigurationInvalideException {
         if (config == null) {
             throw new IllegalArgumentException("La configuration ne peut pas être null");
@@ -146,15 +180,15 @@ public class Usine extends Machine{
 
         switch (config.toLowerCase()) {
             case "basique":
-                return 5000;
+                return 3;
             case "rapide":
-                return 2000;
+                return 5;
             case "xl":
-                return 6000;
+                return 2;
             case "fragile":
-                return 5000;
+                return 3;
             case "polyvalente":
-                return 5000;
+                return 3;
             default:
                 throw new ConfigurationInvalideException("Configuration non reconnue : " + config);
         }
