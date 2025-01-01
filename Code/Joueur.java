@@ -190,7 +190,29 @@ public class Joueur {
                 inventaireCraft.removeRessource(ing.getRessource());
             }
         }
-        inventaireCraft.addRecette(recette);
+        Thread waitThread = new Thread(new Runnable() {
+            public void run() {
+                while (true) { 
+                    try {
+                        // POUR LES RECETTES TEMPORISEE LA RECETTE SERA PRESENTE APRES UN TEMPS UNIQUE A CHAQUE RECETTE
+                        if (recette.getTypeRecettes().equals("Temporise")) {
+                            Thread.sleep(recette.getTempsDePreparation());
+                            inventaireCraft.addRecette(recette);
+                            break;
+                        }
+                        // POUR LES RECETTES INSTANTANEE LA RECETTE EST DISPONIBLE IMMEDIATEMENT
+                        else {
+                            inventaireCraft.addRecette(recette);
+                            break;
+                        }
+                    } catch (Exception e) {
+                        System.out.println("Interrupted");
+                        break;
+                    }
+                }
+            }
+        });
+        waitThread.start();
     }
 
     public boolean peutMettreRessources(Recette recette) {

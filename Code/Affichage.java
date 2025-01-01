@@ -630,8 +630,14 @@ public class Affichage extends JFrame  implements Runnable{
             JButton createButton = new JButton("Créer Recette");
             createButton.addActionListener(e -> {
                 if (carte.getJoueur().canCraft(recette)) { // Vérifiez si le joueur peut créer la recette
-                    carte.getJoueur().craft(recette); 
-                    JOptionPane.showMessageDialog(craftDialog, "Recette créée avec succès !");
+                    carte.getJoueur().craft(recette);
+                    if (recette.getTypeRecettes().equals("Temporise")) {
+                        JOptionPane.showMessageDialog(craftDialog, "Recette en cours de préparation");
+                    } else {
+                        JOptionPane.showMessageDialog(craftDialog, "Recette créée avec succès !");
+                    }
+                    craftDialog.dispose();
+                    
                 } else {
                     JOptionPane.showMessageDialog(craftDialog, "Vous n'avez pas les ingrédients nécessaires.", "Erreur", JOptionPane.ERROR_MESSAGE);
                 }
