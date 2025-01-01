@@ -55,7 +55,12 @@ public class Joueur {
     public void acheterMachine(Machine machine) throws SoldeInsuffisantException {
         if (canBuy(machine)) {
             argent -= machine.getPrix();
-            inventaireCraft.addMachine(machine);
+            try {
+                Machine mach = new Usine(machine.getConfig());
+                inventaireCraft.addMachine(mach);
+            } catch (ConfigurationInvalideException e) {
+                System.out.println("machine ne peut pas etre cree");
+            }
         } else {
             throw new SoldeInsuffisantException("Vous ne pouvez pas acheter cela.");
         }
