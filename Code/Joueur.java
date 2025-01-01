@@ -184,6 +184,15 @@ public class Joueur {
         return true;
     }
 
+    public void craft(Recette recette) {
+        for (Ingredient<Ressource, Integer> ing : recette.getListIngredients()) {
+            for (int i = 0; i < ing.getQuantite(); i++) {
+                inventaireCraft.removeRessource(ing.getRessource());
+            }
+        }
+        inventaireCraft.addRecette(recette);
+    }
+
     public boolean peutMettreRessources(Recette recette) {
         for (Ingredient<Ressource, Integer> ing : recette.getListIngredients()) {
             // Si le joueur possède au moins une ressource nécessaire au craft il peut mettre dans la machine

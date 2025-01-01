@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import javax.sound.midi.Receiver;
 import javax.swing.*;
 import javax.swing.event.CaretListener;
 import javax.swing.event.MenuListener;
@@ -350,7 +351,7 @@ public class Affichage extends JFrame  implements Runnable{
         // Création de la fenêtre principale
         JDialog dialogueInventaire = new JDialog(this, "Inventaire", true);
         dialogueInventaire.setLayout(new BorderLayout(10, 10));
-        dialogueInventaire.setPreferredSize(new Dimension(600, 400));
+        dialogueInventaire.setPreferredSize(new Dimension(600, 500));
         dialogueInventaire.getContentPane().setBackground(new Color(198, 198, 198));
     
         // Panel principal qui contiendra la grille d'inventaire
@@ -375,6 +376,12 @@ public class Affichage extends JFrame  implements Runnable{
             String key = machine.getNom() + "-" + machine.getConfig();
             machineGroups.merge(key, 1, Integer::sum);
         }
+
+        // Créer une Map pour regrouper les recettes par type
+        Map<String, Integer> recetteGroups = new HashMap<>();
+        for (Recette recette : carte.getJoueur().getInventaireCraft().getRecette()) {
+            recetteGroups.merge(recette.getNom(), 1, Integer::sum);
+        }
     
         // Liste pour stocker une instance unique de chaque ressource et machine
         List<Object> uniqueItems = new ArrayList<>();
@@ -395,6 +402,15 @@ public class Affichage extends JFrame  implements Runnable{
             if (!processedMachines.contains(key)) {
                 uniqueItems.add(machine);
                 processedMachines.add(key);
+            }
+        }
+
+        // Ajouter une instance unique de chaque recette
+        Set<String> processedRecettes = new HashSet<>();
+        for (Recette recette : carte.getJoueur().getInventaireCraft().getRecette()) {
+            if (!processedRecettes.contains(recette.getNom())) {
+                uniqueItems.add(recette);
+                processedRecettes.add(recette.getNom());
             }
         }
         
@@ -421,6 +437,11 @@ public class Affichage extends JFrame  implements Runnable{
                     int count = machineGroups.get(key);
                     JPanel itemPanel = createInventoryItem(machine, count);
                     slot.add(itemPanel, BorderLayout.CENTER);
+                } else if (item instanceof Recette) {
+                    Recette rec = (Recette) item;
+                    int count = recetteGroups.get(rec.getNom());
+                    JPanel itemPanel = createInventoryItem(rec, count);
+                    slot.add(itemPanel, BorderLayout.CENTER);
                 }
             }
     
@@ -439,6 +460,17 @@ public class Affichage extends JFrame  implements Runnable{
         JLabel argentLabel = new JLabel("Argent: " + carte.getJoueur().getArgent() + " pièces");
         argentLabel.setFont(new Font("Arial", Font.BOLD, 16));
         topPanel.add(argentLabel);
+
+        // Bouton pour ouvrir la fenêtre de craft
+        JButton btnCraft = new JButton("Craft de Recettes");
+        btnCraft.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                dialogueInventaire.dispose();
+                afficherFenetreCraft();
+            }
+        });
+        topPanel.add(btnCraft, BorderLayout.EAST);
         mainPanel.add(topPanel, BorderLayout.NORTH);
     
         // Bouton de fermeture en bas
@@ -463,6 +495,41 @@ public class Affichage extends JFrame  implements Runnable{
     
         // Charger et redimensionner l'image
         ImageIcon originalIcon = new ImageIcon("ressources/images/loot/" + res.getNom() + ".png");
+        Image scaledImage = originalIcon.getImage().getScaledInstance(32, 32, Image.SCALE_SMOOTH);
+        ImageIcon scaledIcon = new ImageIcon(scaledImage);
+        
+        // Créer le label pour l'image et le centrer
+        JLabel imageLabel = new JLabel(scaledIcon);
+        imageLabel.setBounds(9, 9, 32, 32); // Position centrée
+        itemPanel.add(imageLabel);
+        
+        // Ajouter le compteur en bas à droite
+        if (count > 1) {
+            JLabel countLabel = new JLabel(String.valueOf(count));
+            countLabel.setForeground(Color.WHITE);
+            countLabel.setFont(new Font("Arial", Font.BOLD, 12));
+            countLabel.setHorizontalAlignment(SwingConstants.RIGHT);
+
+            // Positionner le compteur en bas à droite, par dessus l'image (pour éviter que l'image soit crop)
+            Dimension countSize = countLabel.getPreferredSize();
+            countLabel.setBounds(40 - countSize.width, 40 - countSize.height, countSize.width + 4, countSize.height);
+
+            // Ajouter le fond semi-transparent pour améliorer la lisibilité
+            countLabel.setOpaque(true);
+            countLabel.setBackground(new Color(0, 0, 0, 128));
+            itemPanel.add(countLabel);
+        }
+        
+        return itemPanel;
+    }
+
+    private JPanel createInventoryItem(Recette recette, int count) {
+        JPanel itemPanel = new JPanel(null); // Layout null pour positionnement absolu
+        itemPanel.setOpaque(false);
+        itemPanel.setPreferredSize(new Dimension(50, 50));
+    
+        // Charger et redimensionner l'image
+        ImageIcon originalIcon = new ImageIcon("ressources/images/loot/" + recette.toString() + ".png");
         Image scaledImage = originalIcon.getImage().getScaledInstance(32, 32, Image.SCALE_SMOOTH);
         ImageIcon scaledIcon = new ImageIcon(scaledImage);
         
@@ -527,6 +594,93 @@ public class Affichage extends JFrame  implements Runnable{
         }
         
         return itemPanel;
+    }
+
+    private void afficherFenetreCraft() {
+        JDialog craftDialog = new JDialog(this, "Craft de Recettes", true);
+        craftDialog.setLayout(new BorderLayout());
+        craftDialog.setPreferredSize(new Dimension(400, 300));
+
+        // Panneau pour la liste des recettes
+        JPanel recipePanel = new JPanel(new GridLayout(0, 1)); // Une colonne pour chaque recette
+        JScrollPane scrollPane = new JScrollPane(recipePanel);
+        craftDialog.add(scrollPane, BorderLayout.CENTER);
+
+        // Récupérer les recettes disponibles
+        List<Recette> recettes = carte.getListRecette();
+
+        // Ajouter chaque recette à la liste
+        for (Recette recette : recettes) {
+            JPanel recipeRow = new JPanel(new FlowLayout(FlowLayout.LEFT));
+
+            JPanel infoPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+            ImageIcon imageIcon = new ImageIcon("ressources/images/loot/" + recette.toString() + ".png");
+            ImageIcon resisedIcon = new ImageIcon(imageIcon.getImage().getScaledInstance(50, 50, Image.SCALE_SMOOTH));
+            JLabel recipeLabel = new JLabel(resisedIcon);
+            infoPanel.add(recipeLabel);
+            JLabel textLabel = new JLabel(recette.getNom());
+            infoPanel.add(textLabel);
+            recipeRow.add(infoPanel, BorderLayout.CENTER);
+
+            // Bouton pour voir les ingrédients
+            JButton ingredientsButton = new JButton("Voir Ingrédients");
+            ingredientsButton.addActionListener(e -> afficherIngredientsRecette(recette));
+
+            // Bouton pour créer la recette
+            JButton createButton = new JButton("Créer Recette");
+            createButton.addActionListener(e -> {
+                if (carte.getJoueur().canCraft(recette)) { // Vérifiez si le joueur peut créer la recette
+                    carte.getJoueur().craft(recette); 
+                    JOptionPane.showMessageDialog(craftDialog, "Recette créée avec succès !");
+                } else {
+                    JOptionPane.showMessageDialog(craftDialog, "Vous n'avez pas les ingrédients nécessaires.", "Erreur", JOptionPane.ERROR_MESSAGE);
+                }
+            });
+
+            // Ajouter les composants à la ligne de recette
+            recipeRow.add(recipeLabel);
+            recipeRow.add(ingredientsButton);
+            recipeRow.add(createButton);
+            recipePanel.add(recipeRow);
+        }
+
+        // Bouton pour fermer la fenêtre
+        JButton closeButton = new JButton("Fermer");
+        closeButton.addActionListener(e -> craftDialog.dispose());
+        craftDialog.add(closeButton, BorderLayout.SOUTH);
+        craftDialog.pack();
+        craftDialog.setLocationRelativeTo(this);
+        craftDialog.setVisible(true);
+    }
+
+    private void afficherIngredientsRecette(Recette recette) {
+        JDialog ingredientsDialog = new JDialog(this, "Ingrédients de " + recette.getNom(), true);
+        ingredientsDialog.setLayout(new BorderLayout());
+        ingredientsDialog.setPreferredSize(new Dimension(300, 200));
+    
+        // Panneau pour afficher les ingrédients
+        JPanel ingredientsPanel = new JPanel(new GridLayout(0, 1));
+        for (Ingredient<Ressource, Integer> ingredient : recette.getListIngredients()) {
+            JPanel infoPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+            ImageIcon imageIcon = new ImageIcon("ressources/images/loot/" + ingredient.getRessource().getNom() + ".png");
+            ImageIcon resisedIcon = new ImageIcon(imageIcon.getImage().getScaledInstance(50, 50, Image.SCALE_SMOOTH));
+            JLabel recipeLabel = new JLabel(resisedIcon);
+            infoPanel.add(recipeLabel);
+            JLabel ingredientLabel = new JLabel(ingredient.getRessource().getNom() + " (Quantité : " + ingredient.getQuantite() + ")");
+            infoPanel.add(ingredientLabel);
+            ingredientsPanel.add(infoPanel, BorderLayout.CENTER); 
+        }
+    
+        JScrollPane scrollPane = new JScrollPane(ingredientsPanel); 
+        ingredientsDialog.add(scrollPane, BorderLayout.CENTER);
+    
+        // Bouton pour fermer la fenêtre
+        JButton closeButton = new JButton("Fermer");
+        closeButton.addActionListener(e -> ingredientsDialog.dispose());
+        ingredientsDialog.add(closeButton, BorderLayout.SOUTH); 
+        ingredientsDialog.pack();   
+        ingredientsDialog.setLocationRelativeTo(this);
+        ingredientsDialog.setVisible(true);
     }
 
 
