@@ -910,7 +910,10 @@ public class Affichage extends JFrame  implements Runnable{
             // Informations de la machine
             JLabel typeMachine = new JLabel("Type de machine : " + mach.getNom() + " (" + mach.getConfig() + ")");
             typeMachine.setFont(new Font(typeMachine.getFont().getName(), Font.BOLD, 14));
+            JLabel recolte = new JLabel("La machine récolte actuellement : " + mach.getCasesRessource().getRessource().getNom());
+            recolte.setFont(new Font(typeMachine.getFont().getName(), Font.BOLD, 14));
             infoPanel.add(typeMachine);
+            infoPanel.add(recolte);
     
             // Barre de progression du stock
             JProgressBar progressBar = new JProgressBar(0, mach.getStockMax());
@@ -1161,12 +1164,12 @@ public class Affichage extends JFrame  implements Runnable{
 
             // Bouton de transfert de ressources
             
-            if (carte.getJoueur().peutMettreRessources(mach.getRecetteChoisie())) {
+            if (carte.getJoueur().peutMettreRessources(mach.getRecetteChoisie()) || mach.getStockActuelle() > 0) {
                 JButton ajouterRessources = new JButton("Ajouter des ressources");
                 ajouterRessources.addActionListener(new ActionListener() {
                     @Override
                     public void actionPerformed(ActionEvent e) {
-                        // TODO : Fonction qui affiche les ressources que le joueur peut mettre dans la machine
+                        ecran.dispose();
                         ajouterRessourceAMachine(mach);
                     }
                 });
@@ -1186,7 +1189,7 @@ public class Affichage extends JFrame  implements Runnable{
 
     private void ajouterRessourceAMachine(Usine machine) {
         JDialog fenetre = new JDialog(this, "Ajouter des ressources", true);
-        fenetre.setLayout(new GridLayout(1, 2, 10, 10)); // Deux panneaux côte à côte
+        fenetre.setLayout(new BorderLayout(10, 10)); // Deux panneaux côte à côte
         fenetre.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
 
         // Panneau des ressources du joueur
@@ -1197,15 +1200,23 @@ public class Affichage extends JFrame  implements Runnable{
         for (Ingredient<Ressource, Integer> ing : machine.getRecetteChoisie().getListIngredients()) {
             Ressource ressource = ing.getRessource();
             if (carte.getJoueur().possedeRessource(ressource)) {
-                System.out.println(ressource.getNom());
-                JPanel ressourcePanel = new JPanel(new BorderLayout());
-                JLabel labelRessource = new JLabel(ressource.getNom() + " Quantité : " + carte.getJoueur().compterRessource(ressource) + ")");
+                JPanel ressourcePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+                JLabel labelRessource = new JLabel(ressource.getNom() + " (Quantité : " + carte.getJoueur().compterRessource(ressource) + ")");
+                
+                // Image de la ressource
+                ImageIcon imageIcon = new ImageIcon("ressources/images/loot/" + ressource.getNom() + ".png");
+                ImageIcon resizedIcon = new ImageIcon(imageIcon.getImage().getScaledInstance(32, 32, Image.SCALE_SMOOTH));
+                JLabel imageLabel = new JLabel(resizedIcon);
+                ressourcePanel.add(imageLabel);
+                ressourcePanel.add(labelRessource);
+
                 JButton boutonAjouter = new JButton("Ajouter");
+                boutonAjouter.setPreferredSize(new Dimension(80, 30));
 
                 boutonAjouter.addActionListener(e -> {
                     int maxQuantite = carte.getJoueur().compterRessource(ressource);
                     String input = JOptionPane.showInputDialog(fenetre,
-                    "Combien de ressources souhaitez-vous ajouter . (1-" + maxQuantite + ")", 1);
+                    "Combien de ressources souhaitez-vous ajouter ? (1-" + maxQuantite + ")", 1);
 
                     try {
                         int quantite = Integer.parseInt(input);
@@ -1224,7 +1235,6 @@ public class Affichage extends JFrame  implements Runnable{
                         JOptionPane.showMessageDialog(fenetre, "Entrée non valide.", "Erreur", JOptionPane.ERROR_MESSAGE);
                     }
                 });
-                ressourcePanel.add(labelRessource, BorderLayout.CENTER);
                 ressourcePanel.add(boutonAjouter, BorderLayout.EAST);
                 panelJoueur.add(ressourcePanel);
             }
@@ -1236,9 +1246,18 @@ public class Affichage extends JFrame  implements Runnable{
         
         // Ajouter les boutons pour chaque ressource de la machine
         for (Ressource ressource : machine.getInventaire().getRessources()) {
-            JPanel ressourcePanel = new JPanel(new BorderLayout());
+            JPanel ressourcePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
             JLabel labelRessource = new JLabel(ressource.getNom() + " (Quantité : " + machine.getInventaire().compteRessource(ressource) + ")");
+            
+            // Image de la ressource
+            ImageIcon imageIcon = new ImageIcon("ressources/images/loot/" + ressource.getNom() + ".png");
+            ImageIcon resizedIcon = new ImageIcon(imageIcon.getImage().getScaledInstance(32, 32, Image.SCALE_SMOOTH));
+            JLabel imageLabel = new JLabel(resizedIcon);
+            ressourcePanel.add(imageLabel);
+            ressourcePanel.add(labelRessource);
+
             JButton boutonRetirer = new JButton("Retirer");
+            boutonRetirer.setPreferredSize(new Dimension(80, 30));
 
             boutonRetirer.addActionListener(e -> {
                 int maxQuantite = machine.getInventaire().compteRessource(ressource);
@@ -1267,8 +1286,15 @@ public class Affichage extends JFrame  implements Runnable{
         }
 
         // Ajouter les panneaux à la fenêtre
-        fenetre.add(new JScrollPane(panelJoueur));
-        fenetre.add(new JScrollPane(panelMachine));
+        fenetre.add(panelJoueur, BorderLayout.NORTH);
+        fenetre.add(panelMachine, BorderLayout.CENTER);
+
+        // Panneau pour le bouton fermer
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        JButton btnFermer = new JButton("Fermer");
+        btnFermer.addActionListener(e -> fenetre.dispose());
+        buttonPanel.add(btnFermer);
+        fenetre.add(buttonPanel, BorderLayout.SOUTH);
 
         fenetre.pack();
         fenetre.setLocationRelativeTo(this);

@@ -85,10 +85,12 @@ public class Machine implements Runnable{
     }
 
     public void ajouterRessource(Ressource ressource) {
+        ajoutAuStock();
         inventaire.addRessource(ressource);
     }
 
     public void retirerRessource(Ressource ressource) {
+        soustraireAuStock();
         inventaire.removeRessource(ressource);
     }
 
@@ -121,7 +123,15 @@ public class Machine implements Runnable{
     }
 
     public void ajoutAuStock() {
-        stockActuel++;
+        if (!stockMaxAttein()) {
+            stockActuel++;
+        }
+    }
+
+    public void soustraireAuStock() {
+        if (!(stockActuel < 0)) {
+            stockActuel--;
+        }
     }
 
     // Getters
