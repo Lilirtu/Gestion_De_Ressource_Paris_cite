@@ -223,6 +223,14 @@ public class Joueur {
         return false;
     }
 
+    public void ajouterMachine(Machine machine) {
+        inventaireCraft.addMachine(machine);
+    }
+
+    public void ajouterRecette(Recette recette) {
+        inventaireCraft.addRecette(recette);
+    }
+
     public void ajouterRessource(Ressource ressource) {
         inventaireCraft.addRessource(ressource);
     }
@@ -242,6 +250,7 @@ public class Joueur {
 
     //Setter 
     public void setCaseAct(Case nvCase) {this.caseActuelle = nvCase;}
+    public void setArgent(int argent) {this.argent = argent;}
 
     
 }

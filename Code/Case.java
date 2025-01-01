@@ -96,6 +96,38 @@ public class Case implements Runnable{
         return this.ressource.getNom();
     }
 
+    public void setCaseMarche() {
+        estMarche = true;
+        estExit = false;
+        estMachine = false;
+        estOcupeeParJoeur = false;
+        estOccupee = true;
+        estUneCaseRessource = false;
+    }
+
+    public void setMachine(String nom, String config) throws ConfigurationInvalideException{
+        estMarche = false;
+        estExit = false;
+        estMachine = true;
+        estOcupeeParJoeur = false;
+        estOccupee = true;
+        estUneCaseRessource = false;
+        if (nom.equals("recolteuse")) {
+            machine = new Recolteuse(config);
+        } else {
+            machine = new Usine(config);
+        }
+    }
+
+    public void setExit() {
+        estMarche = false;
+        estExit = true;
+        estMachine = false;
+        estOcupeeParJoeur = false;
+        estOccupee = true;
+        estUneCaseRessource = false;
+    }
+
 
     // Getters
     public int getX() {return x;}
