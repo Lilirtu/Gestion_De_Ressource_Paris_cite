@@ -78,6 +78,17 @@ public class Joueur {
         }
     }
 
+    public void vendreRecette(Recette rec, int quantite) {
+        int nbVendus = 0;
+        for (Recette r : new ArrayList<>(inventaireCraft.getRecette())) {
+            if (r.toString().equals(rec.toString()) && nbVendus < quantite) {
+                argent += r.getPrix();
+                inventaireCraft.removeRecette(r);
+                nbVendus++;
+            }
+        }
+    }
+
     public void poserMachine(Machine machine, Case caseSelec) {
         caseSelec.poserMachine(machine);
         inventaireCraft.removeMachine(machine);
