@@ -11,12 +11,7 @@ public class Sauvegarde extends JFrame {
     Carte carte;
 
     public void sauvegarderPartie(Carte carte) {
-        JFileChooser fileChooser = new JFileChooser();
-        fileChooser.setDialogTitle("Choisissez un emplacement pour sauvegarder votre partie");
-        int userSelection = fileChooser.showSaveDialog(this);
-
-        if (userSelection == JFileChooser.APPROVE_OPTION) {
-            File fileToSave = fileChooser.getSelectedFile();
+        File fileToSave = new File("ressources/sauvegardes/sauvegarde.txt"); // Fichier fixe pour la sauvegarde
             try {
                 // Créer un fichier de sauvegarde
                 FileWriter writer = new FileWriter(fileToSave);
@@ -87,20 +82,19 @@ public class Sauvegarde extends JFrame {
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(this, "Erreur lors de la sauvegarde : " + e.getMessage(), "Erreur", JOptionPane.ERROR_MESSAGE);
             }
-        }
-        
     }
 
+    @SuppressWarnings("resource")
     public Carte chargerPartie() throws ConfigurationInvalideException {
-        JFileChooser fileChooser = new JFileChooser();
-        fileChooser.setDialogTitle("Choisissez un fichier de sauvegarde à charger");
-        int userSelection = fileChooser.showOpenDialog(this);
-
-        if (userSelection == JFileChooser.APPROVE_OPTION) {
-            File fileToLoad = fileChooser.getSelectedFile();
+        File fichierSauvegarde = new File("ressources/sauvegardes/sauvegarde.txt");
+        if (!fichierSauvegarde.exists()) {
+            JOptionPane.showMessageDialog(null, "Le fichier n'existe pas", "Erreur",JOptionPane.ERROR_MESSAGE);
+            return null;
+        }
+        else{
             try {
                 // Ouvrir le fichier de sauvegarde
-                BufferedReader reader = new BufferedReader(new FileReader(fileToLoad));
+                BufferedReader reader = new BufferedReader(new FileReader(fichierSauvegarde));
                 String line;
                 int largeur = 0;
                 int hauteur = 0;
@@ -134,7 +128,7 @@ public class Sauvegarde extends JFrame {
 
                 // Retourner au début du fichier pour la lecture complète
                 reader.close();
-                reader = new BufferedReader(new FileReader(fileToLoad));
+                reader = new BufferedReader(new FileReader(fichierSauvegarde));
 
                 // Lire les informations sur le joueur
                 while ((line = reader.readLine()) != null) {
@@ -260,9 +254,9 @@ public class Sauvegarde extends JFrame {
             } catch (NumberFormatException e) {
                 JOptionPane.showMessageDialog(this, "Format de données invalide : " + e.getMessage(), "Erreur", JOptionPane.ERROR_MESSAGE);
             }
+            return carte;
         }
-        return carte;
-    }
+        }
 
     // Méthode pour créer une ressource à partir de son nom
     private Ressource creerRessource(String nomRessource) {

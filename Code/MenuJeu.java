@@ -61,7 +61,8 @@ public class MenuJeu extends JFrame {
             Sauvegarde chargerPartie = new Sauvegarde();
             try {
                 Carte carte = chargerPartie.chargerPartie();
-                MenuPrincipale.dispose();
+                if(carte != null){
+                    MenuPrincipale.dispose();
                 SwingUtilities.invokeLater(new Runnable() {
                     @Override
                     public void run() {
@@ -71,6 +72,7 @@ public class MenuJeu extends JFrame {
                     }
                     
                 });
+                }
             } catch (ConfigurationInvalideException exception) {
                 exception.printStackTrace();
             }
