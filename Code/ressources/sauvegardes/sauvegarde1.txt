@@ -1,0 +1,110 @@
+Argent:8800
+Ressources:
+coal
+Machines:
+Recettes:
+TarteAuFruit
+Carte:
+Dimension:10:10
+Start:0:2
+Case(0,0): 
+Case(1,0): Ressource:iron; 
+Case(2,0): 
+Case(3,0): 
+Case(4,0): 
+Case(5,0): 
+Case(6,0): Ressource:strawberry; 
+Case(7,0): 
+Case(8,0): 
+Case(9,0): 
+Case(0,1): Ressource:coal; 
+Case(1,1): 
+Case(2,1): 
+Case(3,1): 
+Case(4,1): 
+Case(5,1): 
+Case(6,1): Machine:recolteuse : basique; Production:Ressource:6,0:strawberry; 
+Case(7,1): 
+Case(8,1): 
+Case(9,1): Marché; 
+Case(0,2): 
+Case(1,2): Ressource:apple; 
+Case(2,2): 
+Case(3,2): 
+Case(4,2): 
+Case(5,2): 
+Case(6,2): 
+Case(7,2): 
+Case(8,2): Ressource:coal; 
+Case(9,2): 
+Case(0,3): 
+Case(1,3): 
+Case(2,3): 
+Case(3,3): 
+Case(4,3): 
+Case(5,3): 
+Case(6,3): 
+Case(7,3): 
+Case(8,3): 
+Case(9,3): 
+Case(0,4): 
+Case(1,4): 
+Case(2,4): 
+Case(3,4): 
+Case(4,4): 
+Case(5,4): 
+Case(6,4): Ressource:apple; 
+Case(7,4): 
+Case(8,4): 
+Case(9,4): Machine:usine : basique; Production:Recette:CharbonActif; RecetteMachine:CharbonActif
+
+Case(0,5): Ressource:coal; 
+Case(1,5): 
+Case(2,5): 
+Case(3,5): 
+Case(4,5): 
+Case(5,5): 
+Case(6,5): 
+Case(7,5): 
+Case(8,5): 
+Case(9,5): 
+Case(0,6): Ressource:cherry; 
+Case(1,6): 
+Case(2,6): 
+Case(3,6): 
+Case(4,6): 
+Case(5,6): 
+Case(6,6): 
+Case(7,6): 
+Case(8,6): 
+Case(9,6): Ressource:diamond; 
+Case(0,7): 
+Case(1,7): 
+Case(2,7): 
+Case(3,7): 
+Case(4,7): 
+Case(5,7): 
+Case(6,7): 
+Case(7,7): 
+Case(8,7): Ressource:diamond; 
+Case(9,7): 
+Case(0,8): Ressource:cherry; 
+Case(1,8): 
+Case(2,8): Ressource:strawberry; 
+Case(3,8): 
+Case(4,8): 
+Case(5,8): 
+Case(6,8): 
+Case(7,8): 
+Case(8,8): 
+Case(9,8): 
+Case(0,9): 
+Case(1,9): 
+Case(2,9): 
+Case(3,9): 
+Case(4,9): 
+Case(5,9): 
+Case(6,9): 
+Case(7,9): 
+Case(8,9): 
+Case(9,9): Sortie;

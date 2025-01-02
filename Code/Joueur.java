@@ -56,10 +56,15 @@ public class Joueur {
         if (canBuy(machine)) {
             argent -= machine.getPrix();
             try {
-                Machine mach = new Usine(machine.getConfig());
-                inventaireCraft.addMachine(mach);
+                if (machine instanceof Usine) {
+                    Usine mach = new Usine(machine.getConfig());
+                    inventaireCraft.addMachine(mach);
+                } else if (machine instanceof Recolteuse) {
+                    Recolteuse mach = new Recolteuse(machine.getConfig());
+                    inventaireCraft.addMachine(mach);
+                }
             } catch (ConfigurationInvalideException e) {
-                System.out.println("machine ne peut pas etre cree");
+                System.out.println("machine ne peut pas être créée");
             }
         } else {
             throw new SoldeInsuffisantException("Vous ne pouvez pas acheter cela.");
@@ -78,6 +83,17 @@ public class Joueur {
             if (r.getNom().equals(res.getNom()) && nbVendus < quantite) {
                 argent += r.getPrix();
                 inventaireCraft.removeRessource(r);
+                nbVendus++;
+            }
+        }
+    }
+
+    public void vendreRecette(Recette rec, int quantite) {
+        int nbVendus = 0;
+        for (Recette r : new ArrayList<>(inventaireCraft.getRecette())) {
+            if (r.toString().equals(rec.toString()) && nbVendus < quantite) {
+                argent += r.getPrix();
+                inventaireCraft.removeRecette(r);
                 nbVendus++;
             }
         }

@@ -84,6 +84,10 @@ public class Machine implements Runnable{
         }
     }
 
+    public void ajouterRecette(Recette recette) {
+        inventaire.addRecette(recette);
+    }
+
     public void ajouterRessource(Ressource ressource) {
         ajoutAuStock();
         inventaire.addRessource(ressource);
@@ -146,6 +150,7 @@ public class Machine implements Runnable{
     public String getType() {return "Machine";}
 
     // Setters
+    public void setCaseRessource(Case caseR) {casesRessource = caseR;}
     public void setStockMax(int max) {stockMax = max;}
     public void setTemps(int temps) {tempsMis = temps;}
     public void setRunning(boolean b){this.runningMachine = b;}

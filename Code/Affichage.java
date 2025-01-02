@@ -94,7 +94,7 @@ public class Affichage extends JFrame  implements Runnable{
                         cheminImageRessource = "ressources/images/joueur/farmer.png";
                     } else if (caseActuelle.estMarche()) {
                         cheminImageRessource = "ressources/images/batiments/marche.png";
-                    } else if (caseActuelle.estOccupee) {
+                    } else if (caseActuelle.estUneCaseRessource && caseActuelle.estOccupee()) {
                         cheminImageRessource = "ressources/images/loot/" + caseActuelle.getRessource().getNom() + ".png";
                     } else if (caseActuelle.estMachine()) {
                         cheminImageRessource = "ressources/images/batiments/" + caseActuelle.getMachine().getNom() + ".png";
@@ -128,7 +128,7 @@ public class Affichage extends JFrame  implements Runnable{
                         cheminImageRessource = "ressources/images/joueur/farmer.png";
                     } else if (caseActuelle.estMarche()) {
                         cheminImageRessource = "ressources/images/batiments/marche.png";
-                    } else if (caseActuelle.estOccupee) {
+                    } else if (caseActuelle.estUneCaseRessource && caseActuelle.estOccupee()) {
                         cheminImageRessource = "ressources/images/loot/" + caseActuelle.getRessource().getNom() + ".png";
                     } else if (caseActuelle.estMachine()) {
                         cheminImageRessource = "ressources/images/batiments/" + caseActuelle.getMachine().getNom() + ".png";
@@ -329,15 +329,17 @@ public class Affichage extends JFrame  implements Runnable{
         });
         Bouton.add(quitter);
 
-        JButton Sauvegarder = new JButton("Sauvegarder");
-        quitter.addActionListener(new ActionListener() {
+        JButton sauvegarder = new JButton("Sauvegarder");
+        sauvegarder.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 //TODO : A faire quand sauvegarde est fait
+                Sauvegarde sauvegarde = new Sauvegarde();
+                sauvegarde.sauvegarderPartie(carte);
             }
             
         });
-        Bouton.add(Sauvegarder);
+        Bouton.add(sauvegarder);
         
         exit.pack();
         exit.add(Bouton);
@@ -755,12 +757,26 @@ public class Affichage extends JFrame  implements Runnable{
 
     public void afficherMarcheAVendreVente() {
         List<Ressource> inventaire = carte.getJoueur().getInventaireRessources();
+        List<Recette> inventaireRecette = carte.getJoueur().getInventaireCraft().getRecette();
 
         // Vérifier si le joueur a des ressources à vendre
-        if (inventaire.isEmpty()) {
+        if (inventaire.isEmpty() && inventaireRecette.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Vous n'avez aucune ressource à vendre", "Aucune ressource",
             JOptionPane.INFORMATION_MESSAGE);
             return; // Ferme la méthode sans afficher la fenêtre
+        }
+
+        // Créer une Map pour compter les occurrences de chaque recette
+        Map<String, Integer> recetteCount = new HashMap<>();
+        Map<String, Recette> recetteMap = new HashMap<>();
+
+        // Compter les recettes uniques
+        for (Recette recette : inventaireRecette) {
+            String nomRecette = recette.toString();
+            recetteCount.merge(nomRecette, 1, Integer::sum);
+            if (!recetteMap.containsKey(nomRecette)) {
+                recetteMap.put(nomRecette, recette);
+            }
         }
 
         // Créer une Map pour compter les occurrences de chaque ressource
@@ -789,11 +805,70 @@ public class Affichage extends JFrame  implements Runnable{
         topPanel.add(argentLabel);
         dialogueDetails.add(topPanel, BorderLayout.NORTH);
 
+
         // Panel central pour les ressources
         JPanel panelRessources = new JPanel();
         panelRessources.setLayout(new BoxLayout(panelRessources, BoxLayout.Y_AXIS));
         JScrollPane scrollPaneRessources = new JScrollPane(panelRessources);
         scrollPaneRessources.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
+
+        // Ajouter chaque type de ressource unique
+        for (Map.Entry<String, Integer> entry : recetteCount.entrySet()) {
+            String nomRecette = entry.getKey();
+            int quantite = entry.getValue();
+            Recette recette = recetteMap.get(nomRecette);
+
+            // Créer un panel pour chaque ressource
+            JPanel ligneRecette = new JPanel(new BorderLayout(5, 5));
+            ligneRecette.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
+
+            // Créer un panel pour l'image et le texte
+            JPanel infoPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+
+            // AJouter l'image
+            ImageIcon imageIcon = new ImageIcon("ressources/images/loot/" + nomRecette + ".png");
+            ImageIcon resizedIcon = new ImageIcon(imageIcon.getImage().getScaledInstance(50, 50, Image.SCALE_SMOOTH));
+            JLabel imageLabel = new JLabel(resizedIcon);
+            infoPanel.add(imageLabel);
+
+            // Ajouter le texte avec la quantité
+            JLabel textLabel = new JLabel(nomRecette + " (Quantité : " + quantite + ")");
+            infoPanel.add(textLabel);
+            ligneRecette.add(infoPanel, BorderLayout.CENTER);
+
+            // Panel pour les boutons
+            JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+
+            // Bouton pour vendre un seul
+            JButton btnVendreUn = new JButton("Vendre 1");
+            btnVendreUn.addActionListener(e -> {
+                carte.getJoueur().vendreRecette(recette, 1);
+                dialogueDetails.dispose();
+                afficherMarcheAVendreVente();
+            });
+            buttonPanel.add(btnVendreUn);
+
+            // Bouton pour tout vendre si quantité > 1
+            if (quantite > 1) {
+                JButton btnVendreTout = new JButton("Vendre tout (" + quantite + ")");
+                btnVendreTout.addActionListener(e -> {
+                    for (int i = 0; i < quantite; i++) {
+                        carte.getJoueur().vendreRecette(recette, quantite);
+                    }
+                    dialogueDetails.dispose();
+                    afficherMarcheAVendreVente();
+                });
+                buttonPanel.add(btnVendreTout);
+            }
+
+            ligneRecette.add(buttonPanel, BorderLayout.EAST);
+            panelRessources.add(ligneRecette);
+
+            // Ajouter un séparateur entre les ressources
+            if (recetteCount.size() > 1) {
+                panelRessources.add(new JSeparator(SwingConstants.HORIZONTAL));
+            }
+        }
 
         // Ajouter chaque type de ressource unique
         for (Map.Entry<String, Integer> entry : ressourceCount.entrySet()) {
