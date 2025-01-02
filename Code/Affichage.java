@@ -94,7 +94,7 @@ public class Affichage extends JFrame  implements Runnable{
                         cheminImageRessource = "ressources/images/joueur/farmer.png";
                     } else if (caseActuelle.estMarche()) {
                         cheminImageRessource = "ressources/images/batiments/marche.png";
-                    } else if (caseActuelle.estOccupee) {
+                    } else if (caseActuelle.estUneCaseRessource && caseActuelle.estOccupee()) {
                         cheminImageRessource = "ressources/images/loot/" + caseActuelle.getRessource().getNom() + ".png";
                     } else if (caseActuelle.estMachine()) {
                         cheminImageRessource = "ressources/images/batiments/" + caseActuelle.getMachine().getNom() + ".png";
@@ -128,7 +128,7 @@ public class Affichage extends JFrame  implements Runnable{
                         cheminImageRessource = "ressources/images/joueur/farmer.png";
                     } else if (caseActuelle.estMarche()) {
                         cheminImageRessource = "ressources/images/batiments/marche.png";
-                    } else if (caseActuelle.estOccupee) {
+                    } else if (caseActuelle.estUneCaseRessource && caseActuelle.estOccupee()) {
                         cheminImageRessource = "ressources/images/loot/" + caseActuelle.getRessource().getNom() + ".png";
                     } else if (caseActuelle.estMachine()) {
                         cheminImageRessource = "ressources/images/batiments/" + caseActuelle.getMachine().getNom() + ".png";
@@ -329,15 +329,17 @@ public class Affichage extends JFrame  implements Runnable{
         });
         Bouton.add(quitter);
 
-        JButton Sauvegarder = new JButton("Sauvegarder");
-        quitter.addActionListener(new ActionListener() {
+        JButton sauvegarder = new JButton("Sauvegarder");
+        sauvegarder.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 //TODO : A faire quand sauvegarde est fait
+                Sauvegarde sauvegarde = new Sauvegarde();
+                sauvegarde.sauvegarderPartie(carte);
             }
             
         });
-        Bouton.add(Sauvegarder);
+        Bouton.add(sauvegarder);
         
         exit.pack();
         exit.add(Bouton);

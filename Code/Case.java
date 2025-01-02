@@ -67,6 +67,7 @@ public class Case implements Runnable{
         Machine tmp = this.machine;
         this.machine = null;
         this.estMachine = false;
+        estOccupee = false;
         return tmp;
     } 
 
@@ -94,6 +95,25 @@ public class Case implements Runnable{
 
     public String toString(){
         return this.ressource.getNom();
+    }
+
+    public void setCaseDepart() {
+        estMarche = false;
+        estExit = false;
+        estMachine = false;
+        estOcupeeParJoeur = true;
+        estOccupee = false;
+        estUneCaseRessource = false;
+    }
+
+    public void setCaseRessource(Ressource ressource) {
+        estMarche = false;
+        estExit = false;
+        estMachine = false;
+        estOcupeeParJoeur = false;
+        estOccupee = true;
+        estUneCaseRessource = true;
+        this.ressource = ressource;
     }
 
     public void setCaseMarche() {

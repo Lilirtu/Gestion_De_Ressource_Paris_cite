@@ -1,18 +1,11 @@
-import java.awt.Color;
-import java.awt.Font;
-import java.awt.event.MouseAdapter;
-
-import javax.swing.JButton;
 import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.SwingUtilities;
 
 
 public class Jouer extends JFrame{
 
     public static void main(String[] args) throws ConfigurationInvalideException {
-
+        MenuJeu menu = new MenuJeu();
+        /* 
         JFrame MenuPrincipale = new JFrame("Gesttion De Ressource");
         MenuPrincipale.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         MenuPrincipale.setSize(500, 500);
@@ -90,5 +83,7 @@ public class Jouer extends JFrame{
 
      MenuPrincipale.add(panel);
      MenuPrincipale.setVisible(true);
+     */
     }
+     
 }
