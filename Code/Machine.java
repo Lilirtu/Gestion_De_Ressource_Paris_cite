@@ -5,14 +5,14 @@ public class Machine implements Runnable{
     final private String nom;
     final private String typeConfig; // basique, XL, fragile, polyvalente, rapide
     private InventaireCraft inventaire;
-    private boolean estCassee;
+    protected boolean estCassee;
     private int prix;
     private Case casesRessource;
-    private int tempsMis; // Temps qu'une machine prend pour faire une recette / récolter une ressource
+    protected int tempsMis; // Temps qu'une machine prend pour faire une recette / récolter une ressource
     private int stockMax;
     private int stockActuel;
-    private Thread MachineThread;
-    private boolean runningMachine;
+    protected Thread MachineThread;
+    protected boolean runningMachine;
 
 
     public Machine(String nom, String typeConfig,  InventaireCraft i, int price, int stockMax, int temps) {
@@ -33,45 +33,45 @@ public class Machine implements Runnable{
         MachineThread.start();
     }
 
-        @Override
-        public void run() {
-            while(runningMachine && !estCassee){
-                        try {
-                           Thread.sleep(4000);
-                            if(getNom().equals("recolteuse")){
-                                if(this.getConfig().equals("fragile")){
-                                    Thread.sleep(tempsMis);
-                                    synchronized(casesRessource){
-                                        if(casesRessource.isRessourceReady()){
-                                            casesRessource.takeRessource();
-                                            this.stockActuel++;
-                                            casesRessource.runningRessource = true;
-                                            casesRessource.startThread();
-                                            this.machineCasse();
-                                            this.continuer();
-                                        }
-                                    }
-                                } 
-
-                                else {
-                                    Thread.sleep(tempsMis);
-                                    synchronized(casesRessource){
-                                        if(casesRessource.isRessourceReady()){
-                                            casesRessource.takeRessource();
-                                            this.stockActuel++;
-                                            casesRessource.runningRessource = true;
-                                            casesRessource.startThread();
-                                            this.continuer();
-                                        }
-                                    }
-                                } 
-                            }       
-                       } catch (InterruptedException e) {
-                          System.out.println("interrupted1");
-                          e.printStackTrace();
+    @Override
+    public void run() {
+        while(runningMachine && !estCassee){
+            try {
+                Thread.sleep(4000);
+                if(getNom().equals("recolteuse")){
+                    if(this.getConfig().equals("fragile")){
+                        Thread.sleep(tempsMis);
+                        synchronized(casesRessource){
+                            if(casesRessource.isRessourceReady()){
+                                casesRessource.takeRessource();
+                                this.stockActuel++;
+                                casesRessource.runningRessource = true;
+                                casesRessource.startThread();
+                                this.machineCasse();
+                                this.continuer();
+                            }
                         }
+                    } 
+
+                    else {
+                        Thread.sleep(tempsMis);
+                        synchronized(casesRessource){
+                            if(casesRessource.isRessourceReady()){
+                                casesRessource.takeRessource();
+                                this.stockActuel++;
+                                casesRessource.runningRessource = true;
+                                casesRessource.startThread();
+                                this.continuer();
+                            }
+                        }
+                    } 
+                }       
+            } catch (InterruptedException e) {
+                System.out.println("interrupted1");
+                e.printStackTrace();
             }
-        }    
+        }
+    }    
         
             
 
@@ -84,6 +84,20 @@ public class Machine implements Runnable{
         }
     }
 
+    public void ajouterRecette(Recette recette) {
+        inventaire.addRecette(recette);
+    }
+
+    public void ajouterRessource(Ressource ressource) {
+        ajoutAuStock();
+        inventaire.addRessource(ressource);
+    }
+
+    public void retirerRessource(Ressource ressource) {
+        soustraireAuStock();
+        inventaire.removeRessource(ressource);
+    }
+
     public boolean stockMaxAttein(){
         return this.stockActuel>=this.stockMax;
     }
@@ -93,7 +107,7 @@ public class Machine implements Runnable{
         if(!this.stockMaxAttein()){
             if(cases.estOccupee){
                 cases.takeRessource();
-                this.stockActuel++;
+                ajoutAuStock();
                 cases.startThread();
 
             }
@@ -112,6 +126,18 @@ public class Machine implements Runnable{
         this.startThread();
     }
 
+    public void ajoutAuStock() {
+        if (!stockMaxAttein()) {
+            stockActuel++;
+        }
+    }
+
+    public void soustraireAuStock() {
+        if (!(stockActuel < 0)) {
+            stockActuel--;
+        }
+    }
+
     // Getters
     public String getNom() {return nom;}
     public String getConfig() {return this.typeConfig;}
@@ -121,8 +147,10 @@ public class Machine implements Runnable{
     public int getStockActuelle(){return stockActuel;}
     public Case getCasesRessource(){return this.casesRessource;}
     public boolean getEstCasse(){return this.estCassee;}
+    public String getType() {return "Machine";}
 
     // Setters
+    public void setCaseRessource(Case caseR) {casesRessource = caseR;}
     public void setStockMax(int max) {stockMax = max;}
     public void setTemps(int temps) {tempsMis = temps;}
     public void setRunning(boolean b){this.runningMachine = b;}

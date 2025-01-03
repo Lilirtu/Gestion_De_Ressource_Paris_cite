@@ -1,5 +1,7 @@
 import java.awt.*;
 import java.awt.event.*;
+import java.lang.module.Configuration;
+import java.nio.file.attribute.FileOwnerAttributeView;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.Set;
@@ -7,7 +9,11 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import javax.sound.midi.Receiver;
 import javax.swing.*;
+import javax.swing.event.CaretListener;
+import javax.swing.event.MenuListener;
+import javax.swing.plaf.basic.BasicInternalFrameUI;
 
 public class Affichage extends JFrame  implements Runnable{
     private Carte carte;
@@ -88,7 +94,7 @@ public class Affichage extends JFrame  implements Runnable{
                         cheminImageRessource = "ressources/images/joueur/farmer.png";
                     } else if (caseActuelle.estMarche()) {
                         cheminImageRessource = "ressources/images/batiments/marche.png";
-                    } else if (caseActuelle.estOccupee) {
+                    } else if (caseActuelle.estUneCaseRessource && caseActuelle.estOccupee()) {
                         cheminImageRessource = "ressources/images/loot/" + caseActuelle.getRessource().getNom() + ".png";
                     } else if (caseActuelle.estMachine()) {
                         cheminImageRessource = "ressources/images/batiments/" + caseActuelle.getMachine().getNom() + ".png";
@@ -122,7 +128,7 @@ public class Affichage extends JFrame  implements Runnable{
                         cheminImageRessource = "ressources/images/joueur/farmer.png";
                     } else if (caseActuelle.estMarche()) {
                         cheminImageRessource = "ressources/images/batiments/marche.png";
-                    } else if (caseActuelle.estOccupee) {
+                    } else if (caseActuelle.estUneCaseRessource && caseActuelle.estOccupee()) {
                         cheminImageRessource = "ressources/images/loot/" + caseActuelle.getRessource().getNom() + ".png";
                     } else if (caseActuelle.estMachine()) {
                         cheminImageRessource = "ressources/images/batiments/" + caseActuelle.getMachine().getNom() + ".png";
@@ -211,6 +217,11 @@ public class Affichage extends JFrame  implements Runnable{
         else if (caseSelectionnee.estMarche() && carte.nextJoueur(caseSelectionnee.getX(), caseSelectionnee.getY())) {afficherChoixAchatVente();}
 
         else if (caseSelectionnee.estMachine()) {
+            if (caseSelectionnee.getMachine().getType().equals("Usine")) {
+                Usine mach = (Usine) caseSelectionnee.getMachine();
+                mach.setRunning(mach.aIngredients());
+                mach.startThread();
+            }
             afficherEcranMachine(caseSelectionnee.getMachine(), caseSelectionnee);
 
             // Dimensionnement et affichage
@@ -269,7 +280,7 @@ public class Affichage extends JFrame  implements Runnable{
                     dialogueDetails.add(recolteBouton);
                 }
             } else {
-                if (carte.getJoueur().aMachine() && carte.nextRessource(caseSelectionnee.getX(), caseSelectionnee.getY())) {
+                if (carte.getJoueur().aMachine() /*&& carte.nextRessource(caseSelectionnee.getX(), caseSelectionnee.getY())*/) {
                     JButton poser = new JButton("poser une machine");
                     poser.addActionListener(new ActionListener() {
                         public void actionPerformed(ActionEvent e) {
@@ -318,15 +329,17 @@ public class Affichage extends JFrame  implements Runnable{
         });
         Bouton.add(quitter);
 
-        JButton Sauvegarder = new JButton("Sauvegarder");
-        quitter.addActionListener(new ActionListener() {
+        JButton sauvegarder = new JButton("Sauvegarder");
+        sauvegarder.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 //TODO : A faire quand sauvegarde est fait
+                Sauvegarde sauvegarde = new Sauvegarde();
+                sauvegarde.sauvegarderPartie(carte);
             }
             
         });
-        Bouton.add(Sauvegarder);
+        Bouton.add(sauvegarder);
         
         exit.pack();
         exit.add(Bouton);
@@ -340,7 +353,7 @@ public class Affichage extends JFrame  implements Runnable{
         // Création de la fenêtre principale
         JDialog dialogueInventaire = new JDialog(this, "Inventaire", true);
         dialogueInventaire.setLayout(new BorderLayout(10, 10));
-        dialogueInventaire.setPreferredSize(new Dimension(600, 400));
+        dialogueInventaire.setPreferredSize(new Dimension(600, 500));
         dialogueInventaire.getContentPane().setBackground(new Color(198, 198, 198));
     
         // Panel principal qui contiendra la grille d'inventaire
@@ -365,6 +378,12 @@ public class Affichage extends JFrame  implements Runnable{
             String key = machine.getNom() + "-" + machine.getConfig();
             machineGroups.merge(key, 1, Integer::sum);
         }
+
+        // Créer une Map pour regrouper les recettes par type
+        Map<String, Integer> recetteGroups = new HashMap<>();
+        for (Recette recette : carte.getJoueur().getInventaireCraft().getRecette()) {
+            recetteGroups.merge(recette.getNom(), 1, Integer::sum);
+        }
     
         // Liste pour stocker une instance unique de chaque ressource et machine
         List<Object> uniqueItems = new ArrayList<>();
@@ -385,6 +404,15 @@ public class Affichage extends JFrame  implements Runnable{
             if (!processedMachines.contains(key)) {
                 uniqueItems.add(machine);
                 processedMachines.add(key);
+            }
+        }
+
+        // Ajouter une instance unique de chaque recette
+        Set<String> processedRecettes = new HashSet<>();
+        for (Recette recette : carte.getJoueur().getInventaireCraft().getRecette()) {
+            if (!processedRecettes.contains(recette.getNom())) {
+                uniqueItems.add(recette);
+                processedRecettes.add(recette.getNom());
             }
         }
         
@@ -411,6 +439,11 @@ public class Affichage extends JFrame  implements Runnable{
                     int count = machineGroups.get(key);
                     JPanel itemPanel = createInventoryItem(machine, count);
                     slot.add(itemPanel, BorderLayout.CENTER);
+                } else if (item instanceof Recette) {
+                    Recette rec = (Recette) item;
+                    int count = recetteGroups.get(rec.getNom());
+                    JPanel itemPanel = createInventoryItem(rec, count);
+                    slot.add(itemPanel, BorderLayout.CENTER);
                 }
             }
     
@@ -429,6 +462,17 @@ public class Affichage extends JFrame  implements Runnable{
         JLabel argentLabel = new JLabel("Argent: " + carte.getJoueur().getArgent() + " pièces");
         argentLabel.setFont(new Font("Arial", Font.BOLD, 16));
         topPanel.add(argentLabel);
+
+        // Bouton pour ouvrir la fenêtre de craft
+        JButton btnCraft = new JButton("Craft de Recettes");
+        btnCraft.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                dialogueInventaire.dispose();
+                afficherFenetreCraft();
+            }
+        });
+        topPanel.add(btnCraft, BorderLayout.EAST);
         mainPanel.add(topPanel, BorderLayout.NORTH);
     
         // Bouton de fermeture en bas
@@ -453,6 +497,41 @@ public class Affichage extends JFrame  implements Runnable{
     
         // Charger et redimensionner l'image
         ImageIcon originalIcon = new ImageIcon("ressources/images/loot/" + res.getNom() + ".png");
+        Image scaledImage = originalIcon.getImage().getScaledInstance(32, 32, Image.SCALE_SMOOTH);
+        ImageIcon scaledIcon = new ImageIcon(scaledImage);
+        
+        // Créer le label pour l'image et le centrer
+        JLabel imageLabel = new JLabel(scaledIcon);
+        imageLabel.setBounds(9, 9, 32, 32); // Position centrée
+        itemPanel.add(imageLabel);
+        
+        // Ajouter le compteur en bas à droite
+        if (count > 1) {
+            JLabel countLabel = new JLabel(String.valueOf(count));
+            countLabel.setForeground(Color.WHITE);
+            countLabel.setFont(new Font("Arial", Font.BOLD, 12));
+            countLabel.setHorizontalAlignment(SwingConstants.RIGHT);
+
+            // Positionner le compteur en bas à droite, par dessus l'image (pour éviter que l'image soit crop)
+            Dimension countSize = countLabel.getPreferredSize();
+            countLabel.setBounds(40 - countSize.width, 40 - countSize.height, countSize.width + 4, countSize.height);
+
+            // Ajouter le fond semi-transparent pour améliorer la lisibilité
+            countLabel.setOpaque(true);
+            countLabel.setBackground(new Color(0, 0, 0, 128));
+            itemPanel.add(countLabel);
+        }
+        
+        return itemPanel;
+    }
+
+    private JPanel createInventoryItem(Recette recette, int count) {
+        JPanel itemPanel = new JPanel(null); // Layout null pour positionnement absolu
+        itemPanel.setOpaque(false);
+        itemPanel.setPreferredSize(new Dimension(50, 50));
+    
+        // Charger et redimensionner l'image
+        ImageIcon originalIcon = new ImageIcon("ressources/images/loot/" + recette.toString() + ".png");
         Image scaledImage = originalIcon.getImage().getScaledInstance(32, 32, Image.SCALE_SMOOTH);
         ImageIcon scaledIcon = new ImageIcon(scaledImage);
         
@@ -517,6 +596,99 @@ public class Affichage extends JFrame  implements Runnable{
         }
         
         return itemPanel;
+    }
+
+    private void afficherFenetreCraft() {
+        JDialog craftDialog = new JDialog(this, "Craft de Recettes", true);
+        craftDialog.setLayout(new BorderLayout());
+        craftDialog.setPreferredSize(new Dimension(400, 300));
+
+        // Panneau pour la liste des recettes
+        JPanel recipePanel = new JPanel(new GridLayout(0, 1)); // Une colonne pour chaque recette
+        JScrollPane scrollPane = new JScrollPane(recipePanel);
+        craftDialog.add(scrollPane, BorderLayout.CENTER);
+
+        // Récupérer les recettes disponibles
+        List<Recette> recettes = carte.getListRecette();
+
+        // Ajouter chaque recette à la liste
+        for (Recette recette : recettes) {
+            JPanel recipeRow = new JPanel(new FlowLayout(FlowLayout.LEFT));
+
+            JPanel infoPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+            ImageIcon imageIcon = new ImageIcon("ressources/images/loot/" + recette.toString() + ".png");
+            ImageIcon resisedIcon = new ImageIcon(imageIcon.getImage().getScaledInstance(50, 50, Image.SCALE_SMOOTH));
+            JLabel recipeLabel = new JLabel(resisedIcon);
+            infoPanel.add(recipeLabel);
+            JLabel textLabel = new JLabel(recette.getNom());
+            infoPanel.add(textLabel);
+            recipeRow.add(infoPanel, BorderLayout.CENTER);
+
+            // Bouton pour voir les ingrédients
+            JButton ingredientsButton = new JButton("Voir Ingrédients");
+            ingredientsButton.addActionListener(e -> afficherIngredientsRecette(recette));
+
+            // Bouton pour créer la recette
+            JButton createButton = new JButton("Créer Recette");
+            createButton.addActionListener(e -> {
+                if (carte.getJoueur().canCraft(recette)) { // Vérifiez si le joueur peut créer la recette
+                    carte.getJoueur().craft(recette);
+                    if (recette.getTypeRecettes().equals("Temporise")) {
+                        JOptionPane.showMessageDialog(craftDialog, "Recette en cours de préparation");
+                    } else {
+                        JOptionPane.showMessageDialog(craftDialog, "Recette créée avec succès !");
+                    }
+                    craftDialog.dispose();
+                    
+                } else {
+                    JOptionPane.showMessageDialog(craftDialog, "Vous n'avez pas les ingrédients nécessaires.", "Erreur", JOptionPane.ERROR_MESSAGE);
+                }
+            });
+
+            // Ajouter les composants à la ligne de recette
+            recipeRow.add(recipeLabel);
+            recipeRow.add(ingredientsButton);
+            recipeRow.add(createButton);
+            recipePanel.add(recipeRow);
+        }
+
+        // Bouton pour fermer la fenêtre
+        JButton closeButton = new JButton("Fermer");
+        closeButton.addActionListener(e -> craftDialog.dispose());
+        craftDialog.add(closeButton, BorderLayout.SOUTH);
+        craftDialog.pack();
+        craftDialog.setLocationRelativeTo(this);
+        craftDialog.setVisible(true);
+    }
+
+    private void afficherIngredientsRecette(Recette recette) {
+        JDialog ingredientsDialog = new JDialog(this, "Ingrédients de " + recette.getNom(), true);
+        ingredientsDialog.setLayout(new BorderLayout());
+        ingredientsDialog.setPreferredSize(new Dimension(300, 200));
+    
+        // Panneau pour afficher les ingrédients
+        JPanel ingredientsPanel = new JPanel(new GridLayout(0, 1));
+        for (Ingredient<Ressource, Integer> ingredient : recette.getListIngredients()) {
+            JPanel infoPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+            ImageIcon imageIcon = new ImageIcon("ressources/images/loot/" + ingredient.getRessource().getNom() + ".png");
+            ImageIcon resisedIcon = new ImageIcon(imageIcon.getImage().getScaledInstance(50, 50, Image.SCALE_SMOOTH));
+            JLabel recipeLabel = new JLabel(resisedIcon);
+            infoPanel.add(recipeLabel);
+            JLabel ingredientLabel = new JLabel(ingredient.getRessource().getNom() + " (Quantité : " + ingredient.getQuantite() + ")");
+            infoPanel.add(ingredientLabel);
+            ingredientsPanel.add(infoPanel, BorderLayout.CENTER); 
+        }
+    
+        JScrollPane scrollPane = new JScrollPane(ingredientsPanel); 
+        ingredientsDialog.add(scrollPane, BorderLayout.CENTER);
+    
+        // Bouton pour fermer la fenêtre
+        JButton closeButton = new JButton("Fermer");
+        closeButton.addActionListener(e -> ingredientsDialog.dispose());
+        ingredientsDialog.add(closeButton, BorderLayout.SOUTH); 
+        ingredientsDialog.pack();   
+        ingredientsDialog.setLocationRelativeTo(this);
+        ingredientsDialog.setVisible(true);
     }
 
 
@@ -585,12 +757,26 @@ public class Affichage extends JFrame  implements Runnable{
 
     public void afficherMarcheAVendreVente() {
         List<Ressource> inventaire = carte.getJoueur().getInventaireRessources();
+        List<Recette> inventaireRecette = carte.getJoueur().getInventaireCraft().getRecette();
 
         // Vérifier si le joueur a des ressources à vendre
-        if (inventaire.isEmpty()) {
+        if (inventaire.isEmpty() && inventaireRecette.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Vous n'avez aucune ressource à vendre", "Aucune ressource",
             JOptionPane.INFORMATION_MESSAGE);
             return; // Ferme la méthode sans afficher la fenêtre
+        }
+
+        // Créer une Map pour compter les occurrences de chaque recette
+        Map<String, Integer> recetteCount = new HashMap<>();
+        Map<String, Recette> recetteMap = new HashMap<>();
+
+        // Compter les recettes uniques
+        for (Recette recette : inventaireRecette) {
+            String nomRecette = recette.toString();
+            recetteCount.merge(nomRecette, 1, Integer::sum);
+            if (!recetteMap.containsKey(nomRecette)) {
+                recetteMap.put(nomRecette, recette);
+            }
         }
 
         // Créer une Map pour compter les occurrences de chaque ressource
@@ -619,11 +805,70 @@ public class Affichage extends JFrame  implements Runnable{
         topPanel.add(argentLabel);
         dialogueDetails.add(topPanel, BorderLayout.NORTH);
 
+
         // Panel central pour les ressources
         JPanel panelRessources = new JPanel();
         panelRessources.setLayout(new BoxLayout(panelRessources, BoxLayout.Y_AXIS));
         JScrollPane scrollPaneRessources = new JScrollPane(panelRessources);
         scrollPaneRessources.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
+
+        // Ajouter chaque type de ressource unique
+        for (Map.Entry<String, Integer> entry : recetteCount.entrySet()) {
+            String nomRecette = entry.getKey();
+            int quantite = entry.getValue();
+            Recette recette = recetteMap.get(nomRecette);
+
+            // Créer un panel pour chaque ressource
+            JPanel ligneRecette = new JPanel(new BorderLayout(5, 5));
+            ligneRecette.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
+
+            // Créer un panel pour l'image et le texte
+            JPanel infoPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+
+            // AJouter l'image
+            ImageIcon imageIcon = new ImageIcon("ressources/images/loot/" + nomRecette + ".png");
+            ImageIcon resizedIcon = new ImageIcon(imageIcon.getImage().getScaledInstance(50, 50, Image.SCALE_SMOOTH));
+            JLabel imageLabel = new JLabel(resizedIcon);
+            infoPanel.add(imageLabel);
+
+            // Ajouter le texte avec la quantité
+            JLabel textLabel = new JLabel(nomRecette + " (Quantité : " + quantite + ")");
+            infoPanel.add(textLabel);
+            ligneRecette.add(infoPanel, BorderLayout.CENTER);
+
+            // Panel pour les boutons
+            JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+
+            // Bouton pour vendre un seul
+            JButton btnVendreUn = new JButton("Vendre 1");
+            btnVendreUn.addActionListener(e -> {
+                carte.getJoueur().vendreRecette(recette, 1);
+                dialogueDetails.dispose();
+                afficherMarcheAVendreVente();
+            });
+            buttonPanel.add(btnVendreUn);
+
+            // Bouton pour tout vendre si quantité > 1
+            if (quantite > 1) {
+                JButton btnVendreTout = new JButton("Vendre tout (" + quantite + ")");
+                btnVendreTout.addActionListener(e -> {
+                    for (int i = 0; i < quantite; i++) {
+                        carte.getJoueur().vendreRecette(recette, quantite);
+                    }
+                    dialogueDetails.dispose();
+                    afficherMarcheAVendreVente();
+                });
+                buttonPanel.add(btnVendreTout);
+            }
+
+            ligneRecette.add(buttonPanel, BorderLayout.EAST);
+            panelRessources.add(ligneRecette);
+
+            // Ajouter un séparateur entre les ressources
+            if (recetteCount.size() > 1) {
+                panelRessources.add(new JSeparator(SwingConstants.HORIZONTAL));
+            }
+        }
 
         // Ajouter chaque type de ressource unique
         for (Map.Entry<String, Integer> entry : ressourceCount.entrySet()) {
@@ -748,37 +993,66 @@ public class Affichage extends JFrame  implements Runnable{
         configration.setPreferredSize(new Dimension(100,200));
         configration.setLocationRelativeTo(this);
         configration.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
-
         JScrollPane scrollPane;
 
-        JList<Case> list = new JList<>(carte.casesRessourceAdj(x,y).toArray(new Case[0]));
-        list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        scrollPane = new JScrollPane(list);
-        configration.add(scrollPane);
-
-        JButton btnValider = new JButton("Valider");
-        btnValider.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                Case selectedCase = list.getSelectedValue();
-                if (selectedCase != null) {
-                    JOptionPane.showMessageDialog(configration, "Vous avez choisi : " + selectedCase.getRessource().getNom());
-                    carte.poserMachine(x, y, machine);
-                    machine.configCasesRessource(selectedCase);
-                    // Continuez en fonction de l'objet sélectionné
-                    configration.dispose();
-                } else {
-                    JOptionPane.showMessageDialog(configration, "Veuillez sélectionner une ressource!");
+        if (machine.getNom().equals("recolteuse") && carte.casesRessourceAdj(x,y).isEmpty()) {
+            JOptionPane.showMessageDialog(configration, "Aucune ressource détectée aux alentours");
+            configration.dispose();
+        } else if (machine.getNom().equals("recolteuse")) {
+            JList<Case> list = new JList<>(carte.casesRessourceAdj(x,y).toArray(new Case[0]));
+            list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+            scrollPane = new JScrollPane(list);
+            configration.add(scrollPane);
+            JButton btnValider = new JButton("Valider");
+            btnValider.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    Case selectedCase = list.getSelectedValue();
+                    if (selectedCase != null) {
+                        JOptionPane.showMessageDialog(configration, "Vous avez choisi : " + selectedCase.getRessource().getNom());
+                        carte.poserMachine(x, y, machine);
+                        machine.configCasesRessource(selectedCase);
+                        // Continuez en fonction de l'objet sélectionné
+                        configration.dispose();
+                    } else {
+                        JOptionPane.showMessageDialog(configration, "Veuillez sélectionner une ressource!");
+                    }
                 }
-            }
-        });
-        configration.pack();
-        configration.add(btnValider,BorderLayout.SOUTH);
-        configration.setVisible(true);
+            });
+            configration.add(btnValider,BorderLayout.SOUTH);
+            configration.pack();
+            configration.setVisible(true);
+            
+        } else {
+            Usine mach = (Usine) machine;
+            JList<Recette> list = new JList<>(carte.getListRecette().toArray(new Recette[0]));
+            list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+            scrollPane = new JScrollPane(list);
+            configration.add(scrollPane);
+
+            JButton btnValider = new JButton("Valider");
+            btnValider.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    Recette selectedRecette = list.getSelectedValue();
+                    if (selectedRecette != null) {
+                        JOptionPane.showMessageDialog(configration, "Vous avez choisi : " + selectedRecette.getNom());
+                        carte.poserMachine(x, y, machine);
+                        mach.setRecette(selectedRecette);
+                        configration.dispose();
+                    } else {
+                        JOptionPane.showMessageDialog(configration, "Veuillez sélectionner une recette");
+                    }
+                }
+            });
+            configration.add(btnValider,BorderLayout.SOUTH);
+            configration.pack();
+            configration.setVisible(true);   
+        }
     }
 
 
-    public void afficherConfigPolyvalente(Recolteuse machine) {
+    public void afficherConfigPolyvalente(Machine machine) {
         JDialog configuration = new JDialog(this,"Configurer la machine", true);
         configuration.setLayout(new GridLayout(2,1));
         configuration.setPreferredSize(new Dimension(100,200));
@@ -797,12 +1071,19 @@ public class Affichage extends JFrame  implements Runnable{
         btnValider.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
+                
                 String selectedValue = list.getSelectedValue();
                 if (selectedValue != null) {
                     String lowerCase = selectedValue.toLowerCase();
                     configuration.dispose();
                     JOptionPane.showMessageDialog(configuration, "Vous avez configuré votre machine comme : " + selectedValue);
-                    machine.changerConfig(lowerCase);
+                    if (machine.getNom().equals("recolteuse")) {
+                        Recolteuse mach = (Recolteuse) machine;
+                        mach.changerConfig(lowerCase);
+                    } else {
+                        Usine mach = (Usine) machine;
+                        mach.changerConfig(lowerCase);
+                    }
                 }
             }
         });
@@ -853,96 +1134,50 @@ public class Affichage extends JFrame  implements Runnable{
         dialogueChoix.setVisible(true);
     }
 
-    public void afficherEcranMachine(Machine mach, Case caseSelec) {
-        JDialog ecran = new JDialog(this,"ecranMachine",true);
-        ecran.setLayout(new GridLayout(3,1));
-        ecran.setSize(300, 100);
-        ecran.setLocationRelativeTo(this);
-        ecran.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-
-        // Panel pour les informations principales
-        JPanel infoPanel = new JPanel(new GridLayout(0, 1, 2, 2));
-        infoPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-
-        // Informations de la machine
-        JLabel typeMachine = new JLabel("Type de machine : " + mach.getNom() + " (" + mach.getConfig() + ")");
-        typeMachine.setFont(new Font(typeMachine.getFont().getName(), Font.BOLD, 14));
-        infoPanel.add(typeMachine);
-
-        // Barre de progression du stock
-        JProgressBar progressBar = new JProgressBar(0, mach.getStockMax());
-        progressBar.setValue(mach.getStockActuelle());
-        progressBar.setStringPainted(true);
-        progressBar.setString(mach.getStockActuelle() + " / " + mach.getStockMax());
-        infoPanel.add(new JLabel("Progression du stock :"));
-        infoPanel.add(progressBar);
-
-        // État de la machine
-        String etatMachine = mach.getEstCasse() ? "En panne" : "En fonctionnement";
-        JLabel etatLabel = new JLabel("État : " + etatMachine);
-        etatLabel.setForeground(mach.getEstCasse() ? Color.RED : new Color(0, 150, 0));
-        infoPanel.add(etatLabel);
-
-        ecran.add(infoPanel);
-
-        // Panel pour les boutons
-        JPanel buttonPanel = new JPanel(new GridLayout(0, 1, 5, 5));
-        buttonPanel.setBorder(BorderFactory.createEmptyBorder(5, 10, 10, 10));
-
-        // Bouton de rammassage de machine
-        JButton ramasser = new JButton("Ramasser machine");
-            ramasser.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                if (mach.getStockActuelle() > 0) {
-                    int recupere = mach.getStockActuelle();
-                    JOptionPane.showMessageDialog(ecran,
-                        "Vous avez récupéré " + recupere + " " + mach.getCasesRessource().getRessource().getNom(),
-                        "Récupération réussie",
-                        JOptionPane.INFORMATION_MESSAGE);
-                }
-                carte.ramasserMachine(caseSelec.getX(), caseSelec.getY());
-                ecran.dispose();
-                GrilleDuJeu();    
-            }
-        });
-        buttonPanel.add(ramasser);
-
-        // Bouton de changement de config
-        if (mach.getConfig().equals("polyvalente")) {
-            JButton changerConfig = new JButton("Changer la configuration");
-            changerConfig.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                if (mach.getStockActuelle() > 0) {
-                    int recupere = mach.getStockActuelle();
-                    JOptionPane.showMessageDialog(ecran,
-                        "Vous avez récupéré " + recupere + " " + mach.getCasesRessource().getRessource().getNom(),
-                        "Récupération réussie",
-                        JOptionPane.INFORMATION_MESSAGE);
-                        carte.getJoueur().prendreStock(mach);
-                }
-                try {
-                    afficherConfigPolyvalente((Recolteuse) mach);
-                } catch (Exception exception) {
-                    JOptionPane.showMessageDialog(ecran,
-                        "Erreur lors du changement",
-                        "Erreur",
-                        JOptionPane.INFORMATION_MESSAGE);
-                }
-                
-                ecran.dispose();
-                GrilleDuJeu();    
-            }
-        });
-        buttonPanel.add(changerConfig);
-        }
-
-        // Bouton de récupération du stock
-        if (mach.getStockActuelle() > 0) {
-            JButton prendreStock = new JButton("Récupérer les ressources (" + mach.getStockActuelle() + " disponibles)");
-            prendreStock.setEnabled(mach.getStockActuelle() > 0);
-            prendreStock.addActionListener(new ActionListener() {
+    public void afficherEcranMachine(Machine machine, Case caseSelec) {
+        if (machine.getNom().equals("recolteuse")) {
+            Recolteuse mach = (Recolteuse) machine;
+            JDialog ecran = new JDialog(this,"ecranMachine",true);
+            ecran.setLayout(new GridLayout(3,1));
+            ecran.setSize(300, 100);
+            ecran.setLocationRelativeTo(this);
+            ecran.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+    
+            // Panel pour les informations principales
+            JPanel infoPanel = new JPanel(new GridLayout(0, 1, 2, 2));
+            infoPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+    
+            // Informations de la machine
+            JLabel typeMachine = new JLabel("Type de machine : " + mach.getNom() + " (" + mach.getConfig() + ")");
+            typeMachine.setFont(new Font(typeMachine.getFont().getName(), Font.BOLD, 14));
+            JLabel recolte = new JLabel("La machine récolte actuellement : " + mach.getCasesRessource().getRessource().getNom());
+            recolte.setFont(new Font(typeMachine.getFont().getName(), Font.BOLD, 14));
+            infoPanel.add(typeMachine);
+            infoPanel.add(recolte);
+    
+            // Barre de progression du stock
+            JProgressBar progressBar = new JProgressBar(0, mach.getStockMax());
+            progressBar.setValue(mach.getStockActuelle());
+            progressBar.setStringPainted(true);
+            progressBar.setString(mach.getStockActuelle() + " / " + mach.getStockMax());
+            infoPanel.add(new JLabel("Progression du stock :"));
+            infoPanel.add(progressBar);
+    
+            // État de la machine
+            String etatMachine = mach.getEstCasse() ? "En panne" : "En fonctionnement";
+            JLabel etatLabel = new JLabel("État : " + etatMachine);
+            etatLabel.setForeground(mach.getEstCasse() ? Color.RED : new Color(0, 150, 0));
+            infoPanel.add(etatLabel);
+    
+            ecran.add(infoPanel);
+    
+            // Panel pour les boutons
+            JPanel buttonPanel = new JPanel(new GridLayout(0, 1, 5, 5));
+            buttonPanel.setBorder(BorderFactory.createEmptyBorder(5, 10, 10, 10));
+    
+            // Bouton de rammassage de machine
+            JButton ramasser = new JButton("Ramasser machine");
+                ramasser.addActionListener(new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent e) {
                     if (mach.getStockActuelle() > 0) {
@@ -952,40 +1187,367 @@ public class Affichage extends JFrame  implements Runnable{
                             "Récupération réussie",
                             JOptionPane.INFORMATION_MESSAGE);
                     }
-                    carte.getJoueur().prendreStock(mach);
+                    carte.ramasserMachine(caseSelec.getX(), caseSelec.getY());
                     ecran.dispose();
-                    GrilleDuJeu();
+                    GrilleDuJeu();    
                 }
             });
-            buttonPanel.add(prendreStock);
-        }
-
-        // Bouton de réparation
-        if (mach.getEstCasse()) {
-            JButton reparer = new JButton("Réparer la machine");
-            reparer.setBackground(new Color(255, 200, 200));
-            reparer.addActionListener(new ActionListener() {
+            buttonPanel.add(ramasser);
+    
+            // Bouton de changement de config
+            if (mach.getConfig().equals("polyvalente")) {
+                JButton changerConfig = new JButton("Changer la configuration");
+                changerConfig.addActionListener(new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent e) {
-                    mach.doneerCoupDePier();
-                    JOptionPane.showMessageDialog(ecran,
-                        "La machine a été réparée.",
-                        "Réparation effectuée",
-                        JOptionPane.INFORMATION_MESSAGE);
+                    if (mach.getStockActuelle() > 0) {
+                        int recupere = mach.getStockActuelle();
+                        JOptionPane.showMessageDialog(ecran,
+                            "Vous avez récupéré " + recupere + " " + mach.getCasesRessource().getRessource().getNom(),
+                            "Récupération réussie",
+                            JOptionPane.INFORMATION_MESSAGE);
+                            carte.getJoueur().prendreStock(mach);
+                    }
+                    try {
+                        afficherConfigPolyvalente((Recolteuse) mach);
+                    } catch (Exception exception) {
+                        JOptionPane.showMessageDialog(ecran,
+                            "Erreur lors du changement",
+                            "Erreur",
+                            JOptionPane.INFORMATION_MESSAGE);
+                    }
+                    
                     ecran.dispose();
+                    GrilleDuJeu();    
                 }
             });
-            buttonPanel.add(reparer);
+            buttonPanel.add(changerConfig);
+            }
+    
+            // Bouton de récupération du stock
+            if (mach.getStockActuelle() > 0) {
+                JButton prendreStock = new JButton("Récupérer les ressources (" + mach.getStockActuelle() + " disponibles)");
+                prendreStock.setEnabled(mach.getStockActuelle() > 0);
+                prendreStock.addActionListener(new ActionListener() {
+                    @Override
+                    public void actionPerformed(ActionEvent e) {
+                        if (mach.getInventaire().getRecette().size() > 0) {
+                            int recupere = mach.getStockActuelle();
+                            JOptionPane.showMessageDialog(ecran,
+                                "Vous avez récupéré " + recupere + " " + mach.getCasesRessource().getRessource().getNom(),
+                                "Récupération réussie",
+                                JOptionPane.INFORMATION_MESSAGE);
+                        }
+                        carte.getJoueur().prendreStock(mach);
+                        ecran.dispose();
+                        GrilleDuJeu();
+                    }
+                });
+                buttonPanel.add(prendreStock);
+            }
+    
+            // Bouton de réparation
+            if (mach.getEstCasse()) {
+                JButton reparer = new JButton("Réparer la machine");
+                reparer.setBackground(new Color(255, 200, 200));
+                reparer.addActionListener(new ActionListener() {
+                    @Override
+                    public void actionPerformed(ActionEvent e) {
+                        mach.doneerCoupDePier();
+                        JOptionPane.showMessageDialog(ecran,
+                            "La machine a été réparée.",
+                            "Réparation effectuée",
+                            JOptionPane.INFORMATION_MESSAGE);
+                        ecran.dispose();
+                    }
+                });
+                buttonPanel.add(reparer);
+            }
+    
+            // Bouton pour fermer
+            JButton fermer = new JButton("Fermer");
+            fermer.addActionListener(e -> ecran.dispose());
+            buttonPanel.add(fermer);
+    
+            ecran.add(buttonPanel);
+            ecran.pack();
+            ecran.setVisible(true);
+        }
+        else if (machine.getNom().equals("usine")) {
+            Usine mach = (Usine) machine;
+            JDialog ecran = new JDialog(this,"ecranMachine",true);
+            ecran.setLayout(new GridLayout(3,1));
+            ecran.setSize(300, 100);
+            ecran.setLocationRelativeTo(this);
+            ecran.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+    
+            // Panel pour les informations principales
+            JPanel infoPanel = new JPanel(new GridLayout(0, 1, 2, 2));
+            infoPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+    
+            // Informations de la machine
+            JLabel typeMachine = new JLabel("Type de machine : " + mach.getNom() + " (" + mach.getConfig() + ")");
+            typeMachine.setFont(new Font(typeMachine.getFont().getName(), Font.BOLD, 14));
+            JLabel preparation = new JLabel("Cette machine prépare : " + mach.getRecetteChoisie().getNom());
+            preparation.setFont(new Font(typeMachine.getFont().getName(), Font.BOLD, 14));
+            infoPanel.add(typeMachine);
+            infoPanel.add(preparation);
+    
+            // Barre de progression du stock
+            JProgressBar progressBar = new JProgressBar(0, mach.getStockMax());
+            progressBar.setValue(mach.getStockActuelle());
+            progressBar.setStringPainted(true);
+            progressBar.setString(mach.getStockActuelle() + " / " + mach.getStockMax());
+            infoPanel.add(new JLabel("Progression du stock :"));
+            infoPanel.add(progressBar);
+    
+            // État de la machine
+            String etatMachine = mach.getEstCasse() ? "En panne" : "En fonctionnement";
+            JLabel etatLabel = new JLabel("État : " + etatMachine);
+            etatLabel.setForeground(mach.getEstCasse() ? Color.RED : new Color(0, 150, 0));
+            infoPanel.add(etatLabel);
+    
+            ecran.add(infoPanel);
+    
+            // Panel pour les boutons
+            JPanel buttonPanel = new JPanel(new GridLayout(0, 1, 5, 5));
+            buttonPanel.setBorder(BorderFactory.createEmptyBorder(5, 10, 10, 10));
+    
+            // Bouton de rammassage de machine
+            JButton ramasser = new JButton("Ramasser machine");
+                ramasser.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    if (mach.getStockActuelle() > 0) {
+                        int recupere = mach.recetteCount();
+                        JOptionPane.showMessageDialog(ecran,
+                            "Vous avez récupéré " + recupere + " recettes ainsi que le reste des ressources de la machine",
+                            "Récupération réussie",
+                            JOptionPane.INFORMATION_MESSAGE);
+                    }
+                    ecran.dispose();
+                    carte.ramasserMachine(caseSelec.getX(), caseSelec.getY());
+                    GrilleDuJeu();    
+                }
+            });
+            buttonPanel.add(ramasser);
+    
+            // Bouton de changement de config
+            if (mach.getConfig().equals("polyvalente")) {
+                JButton changerConfig = new JButton("Changer la configuration");
+                changerConfig.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    if (mach.getStockActuelle() > 0) {
+                        int recupere = mach.getStockActuelle();
+                        JOptionPane.showMessageDialog(ecran,
+                            "Vous avez récupéré " + recupere + " " + mach.getCasesRessource().getRessource().getNom(),
+                            "Récupération réussie",
+                            JOptionPane.INFORMATION_MESSAGE);
+                            carte.getJoueur().prendreStock(mach);
+                    }
+                    try {
+                        afficherConfigPolyvalente(mach);
+                    } catch (Exception exception) {
+                        JOptionPane.showMessageDialog(ecran,
+                            "Erreur lors du changement",
+                            "Erreur",
+                            JOptionPane.INFORMATION_MESSAGE);
+                    }
+                    
+                    ecran.dispose();
+                    GrilleDuJeu();    
+                }
+            });
+            buttonPanel.add(changerConfig);
+            }
+    
+            // Bouton de récupération du stock
+            if (!mach.getInventaire().getRecette().isEmpty()) {
+                JButton prendreStock = new JButton("Récupérer les recettes créées (" + mach.recetteCount() + " disponibles)");
+                prendreStock.setEnabled(mach.getStockActuelle() > 0);
+                prendreStock.addActionListener(new ActionListener() {
+                    @Override
+                    public void actionPerformed(ActionEvent e) {
+                        if (mach.getStockActuelle() > 0) {
+                            int recupere = mach.recetteCount();
+                            JOptionPane.showMessageDialog(ecran,
+                                "Vous avez récupéré " + recupere + " " + mach.getRecetteChoisie().getNom(),
+                                "Récupération réussie",
+                                JOptionPane.INFORMATION_MESSAGE);
+                        }
+                        carte.getJoueur().prendreRecettes(mach);
+                        ecran.dispose();
+                        GrilleDuJeu();
+                    }
+                });
+                buttonPanel.add(prendreStock);
+            }
+    
+            // Bouton de réparation
+            if (mach.getEstCasse()) {
+                JButton reparer = new JButton("Réparer la machine");
+                reparer.setBackground(new Color(255, 200, 200));
+                reparer.addActionListener(new ActionListener() {
+                    @Override
+                    public void actionPerformed(ActionEvent e) {
+                        mach.doneerCoupDePier();
+                        JOptionPane.showMessageDialog(ecran,
+                            "La machine a été réparée.",
+                            "Réparation effectuée",
+                            JOptionPane.INFORMATION_MESSAGE);
+                        ecran.dispose();
+                    }
+                });
+                buttonPanel.add(reparer);
+            }
+
+            // Bouton de transfert de ressources
+            
+            if (carte.getJoueur().peutMettreRessources(mach.getRecetteChoisie()) || mach.getStockActuelle() > 0) {
+                JButton ajouterRessources = new JButton("Ajouter des ressources");
+                ajouterRessources.addActionListener(new ActionListener() {
+                    @Override
+                    public void actionPerformed(ActionEvent e) {
+                        ecran.dispose();
+                        ajouterRessourceAMachine(mach);
+                    }
+                });
+                buttonPanel.add(ajouterRessources);
+            }
+    
+            // Bouton pour fermer
+            JButton fermer = new JButton("Fermer");
+            fermer.addActionListener(e -> ecran.dispose());
+            buttonPanel.add(fermer);
+    
+            ecran.add(buttonPanel);
+            ecran.pack();
+            ecran.setVisible(true);
+        }
+    }
+
+    private void ajouterRessourceAMachine(Usine machine) {
+        JDialog fenetre = new JDialog(this, "Ajouter des ressources", true);
+        fenetre.setLayout(new BorderLayout(10, 10)); // Deux panneaux côte à côte
+        fenetre.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+
+        // Panneau des ressources du joueur
+        JPanel panelJoueur = new JPanel(new GridLayout(0, 1));
+        panelJoueur.setBorder(BorderFactory.createTitledBorder("Ressource du joueur"));
+        
+        // Ajouter les boutons pour chaque ressource du joueur
+        for (Ingredient<Ressource, Integer> ing : machine.getRecetteChoisie().getListIngredients()) {
+            Ressource ressource = ing.getRessource();
+            if (carte.getJoueur().possedeRessource(ressource)) {
+                JPanel ressourcePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+                JLabel labelRessource = new JLabel(ressource.getNom() + " (Quantité : " + carte.getJoueur().compterRessource(ressource) + ")");
+                
+                // Image de la ressource
+                ImageIcon imageIcon = new ImageIcon("ressources/images/loot/" + ressource.getNom() + ".png");
+                ImageIcon resizedIcon = new ImageIcon(imageIcon.getImage().getScaledInstance(32, 32, Image.SCALE_SMOOTH));
+                JLabel imageLabel = new JLabel(resizedIcon);
+                ressourcePanel.add(imageLabel);
+                ressourcePanel.add(labelRessource);
+
+                JButton boutonAjouter = new JButton("Ajouter");
+                boutonAjouter.setPreferredSize(new Dimension(80, 30));
+
+                boutonAjouter.addActionListener(e -> {
+                    int maxQuantite = carte.getJoueur().compterRessource(ressource);
+                    String input = JOptionPane.showInputDialog(fenetre,
+                    "Combien de ressources souhaitez-vous ajouter ? (1-" + maxQuantite + ")", 1);
+
+                    try {
+                        int quantite = Integer.parseInt(input);
+                        if (quantite >= 1 && quantite <= maxQuantite) {
+                            for (int i = 0; i < quantite; i++) {
+                                carte.getJoueur().retirerRessource(ressource);
+                                machine.ajouterRessource(ressource);
+                            }
+                            fenetre.dispose();
+                            ajouterRessourceAMachine(machine);
+                        } else {
+                            JOptionPane.showMessageDialog(fenetre, "Quantite invalide.", "Erreur", JOptionPane.ERROR_MESSAGE);
+
+                        }
+                    } catch (NumberFormatException ex) {
+                        JOptionPane.showMessageDialog(fenetre, "Entrée non valide.", "Erreur", JOptionPane.ERROR_MESSAGE);
+                    }
+                });
+                ressourcePanel.add(boutonAjouter, BorderLayout.EAST);
+                panelJoueur.add(ressourcePanel);
+            }
         }
 
-        // Bouton pour fermer
-        JButton fermer = new JButton("Fermer");
-        fermer.addActionListener(e -> ecran.dispose());
-        buttonPanel.add(fermer);
+        // Panneau des ressources de la machine
+        JPanel panelMachine = new JPanel(new GridLayout(0, 1));
+        panelMachine.setBorder(BorderFactory.createTitledBorder("Ressources de la machine"));
+        
+        // Créer une Map pour compter les occurrences de chaque ressource
+        Map<Ressource, Integer> ressourceCount = new HashMap<>();
+        for (Ressource ressource : machine.getInventaire().getRessources()) {
+            ressourceCount.put(ressource, ressourceCount.getOrDefault(ressource, 0) + 1);
+        }
 
-        ecran.add(buttonPanel);
-        ecran.pack();
-        ecran.setVisible(true);
+        // Ajouter les boutons pour chaque ressource de la machine
+        for (Map.Entry<Ressource, Integer> entry : ressourceCount.entrySet()) {
+            Ressource ressource = entry.getKey();
+            int quantite = entry.getValue();
+
+            JPanel ressourcePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+            JLabel labelRessource = new JLabel(ressource.getNom() + " (Quantité : " + quantite + ")");
+            
+            // Image de la ressource
+            ImageIcon imageIcon = new ImageIcon("ressources/images/loot/" + ressource.getNom() + ".png");
+            ImageIcon resizedIcon = new ImageIcon(imageIcon.getImage().getScaledInstance(32, 32, Image.SCALE_SMOOTH));
+            JLabel imageLabel = new JLabel(resizedIcon);
+            ressourcePanel.add(imageLabel);
+            ressourcePanel.add(labelRessource);
+
+            JButton boutonRetirer = new JButton("Retirer");
+            boutonRetirer.setPreferredSize(new Dimension(80, 30));
+
+            boutonRetirer.addActionListener(e -> {
+                int maxQuantite = quantite;
+                String input = JOptionPane.showInputDialog(fenetre,
+                "Combien de ressources souhaitez-vous retirer . (1-" + maxQuantite + ")", 1);
+
+                try {
+                    int quantiteDemandee = Integer.parseInt(input);
+                    if (quantiteDemandee >= 1 && quantiteDemandee <= maxQuantite) {
+                        for (int i = 0; i < quantiteDemandee; i++) {
+                            machine.retirerRessource(ressource);
+                            carte.getJoueur().ajouterRessource(ressource);
+                        }
+                        fenetre.dispose();
+                        ajouterRessourceAMachine(machine);
+                    } else {
+                        JOptionPane.showMessageDialog(fenetre, "Quantité invalide.", "Erreur", JOptionPane.ERROR_MESSAGE);              
+                    }
+                } catch (NumberFormatException ex) {
+                    JOptionPane.showMessageDialog(fenetre, "Entrée non valide.", "Erreur", JOptionPane.ERROR_MESSAGE);
+                }
+            });
+            ressourcePanel.add(labelRessource, BorderLayout.CENTER);
+            ressourcePanel.add(boutonRetirer, BorderLayout.EAST);
+            panelMachine.add(ressourcePanel);
+        }
+
+        // Ajouter les panneaux à la fenêtre
+        fenetre.add(panelJoueur, BorderLayout.NORTH);
+        fenetre.add(panelMachine, BorderLayout.CENTER);
+
+        // Panneau pour le bouton fermer
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        JButton btnFermer = new JButton("Fermer");
+        btnFermer.addActionListener(e -> fenetre.dispose());
+        buttonPanel.add(btnFermer);
+        fenetre.add(buttonPanel, BorderLayout.SOUTH);
+
+        fenetre.pack();
+        fenetre.setLocationRelativeTo(this);
+        fenetre.setVisible(true);
     }
 
 

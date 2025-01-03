@@ -136,4 +136,7 @@ public class Recolteuse extends Machine {
                 throw new ConfigurationInvalideException("Configuration non reconnue : " + config);
         }
     }
+
+    @Override
+    public String getType() {return "Récolteuse";}
 }

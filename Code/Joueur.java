@@ -56,10 +56,15 @@ public class Joueur {
         if (canBuy(machine)) {
             argent -= machine.getPrix();
             try {
-                Machine mach = new Recolteuse(machine.getConfig());
-                inventaireCraft.addMachine(mach);
+                if (machine instanceof Usine) {
+                    Usine mach = new Usine(machine.getConfig());
+                    inventaireCraft.addMachine(mach);
+                } else if (machine instanceof Recolteuse) {
+                    Recolteuse mach = new Recolteuse(machine.getConfig());
+                    inventaireCraft.addMachine(mach);
+                }
             } catch (ConfigurationInvalideException e) {
-                System.out.println("machine ne peut pas etre cree");
+                System.out.println("machine ne peut pas être créée");
             }
         } else {
             throw new SoldeInsuffisantException("Vous ne pouvez pas acheter cela.");
@@ -68,8 +73,8 @@ public class Joueur {
 
     // Ramasser la machine
     public void ramasserMachine(Machine mach) {
-            prendreStock(mach);
-            inventaireCraft.addMachine(mach);
+        prendreStock(mach);
+        inventaireCraft.addMachine(mach);
     }
 
     public void vendreRessource(Ressource res, int quantite) {
@@ -83,6 +88,17 @@ public class Joueur {
         }
     }
 
+    public void vendreRecette(Recette rec, int quantite) {
+        int nbVendus = 0;
+        for (Recette r : new ArrayList<>(inventaireCraft.getRecette())) {
+            if (r.toString().equals(rec.toString()) && nbVendus < quantite) {
+                argent += r.getPrix();
+                inventaireCraft.removeRecette(r);
+                nbVendus++;
+            }
+        }
+    }
+
     public void poserMachine(Machine machine, Case caseSelec) {
         caseSelec.poserMachine(machine);
         inventaireCraft.removeMachine(machine);
@@ -90,7 +106,7 @@ public class Joueur {
 
     public boolean possedeRessource(Ressource res) {
         for (Ressource r : inventaireCraft.getRessources()) {
-            if (r == res) {
+            if (r.equals(res)) {
                 return true;
             }
         }
@@ -107,12 +123,38 @@ public class Joueur {
     }
 
     public void prendreStock(Machine mach){
-        for(int i=0; i<mach.getStockActuelle(); i++){
-            this.inventaireCraft.addRessource(mach.getCasesRessource().ressource);
+        if (mach.getNom().equals("recolteuse")) {
+            for(int i = 0; i < mach.getStockActuelle(); i++){
+                this.inventaireCraft.addRessource(mach.getCasesRessource().ressource);
+            }
+            mach.removeStock();
+            mach.setRunning(true);
+            mach.startThread();
+        } else {
+            Usine machine = (Usine) mach;
+            // Prendre toutes les ressources dans la machine
+            for(Ressource ressource : mach.getInventaire().getRessources()){
+                this.inventaireCraft.addRessource(ressource);
+                mach.getInventaire().removeRessource(ressource);
+            }
+            // Prendre toutes les potentielles recettes créées
+            prendreRecettes(mach);
         }
-        mach.removeStock();
-        mach.setRunning(true);
-        mach.startThread();
+
+    }
+
+    public void prendreRecettes(Machine mach) {
+        List<Recette> recettesTemp = new ArrayList<>(mach.getInventaire().getRecette());
+        for (Recette recette : recettesTemp) {
+            inventaireCraft.addRecette(recette);
+            mach.getInventaire().removeRecette(recette);
+            mach.soustraireAuStock();
+        }
+    }
+
+    // Compter une ressource spécifique
+    public int compterRessource(Ressource ressource) {
+        return inventaireCraft.compteRessource(ressource);
     }
 
     // Compter les machines par type (récolteuse / usine) et par config
@@ -149,6 +191,75 @@ public class Joueur {
         return count;
     }
 
+    public boolean canCraft(Recette recette) {
+        for (Ingredient<Ressource, Integer> ing : recette.getListIngredients()) {
+            // Si le joueur ne possède aucune instance d'une ressource nécessaire au craft
+            if (!possedeRessource(ing.getRessource())) {return false;}
+            else {
+                // Si le joueur possède un nombre trop bas de ressources nécessaires
+                if (inventaireCraft.compteRessource(ing.getRessource()) < ing.getQuantite()) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    public void craft(Recette recette) {
+        for (Ingredient<Ressource, Integer> ing : recette.getListIngredients()) {
+            for (int i = 0; i < ing.getQuantite(); i++) {
+                inventaireCraft.removeRessource(ing.getRessource());
+            }
+        }
+        Thread waitThread = new Thread(new Runnable() {
+            public void run() {
+                while (true) { 
+                    try {
+                        // POUR LES RECETTES TEMPORISEE LA RECETTE SERA PRESENTE APRES UN TEMPS UNIQUE A CHAQUE RECETTE
+                        if (recette.getTypeRecettes().equals("Temporise")) {
+                            Thread.sleep(recette.getTempsDePreparation());
+                            inventaireCraft.addRecette(recette);
+                            break;
+                        }
+                        // POUR LES RECETTES INSTANTANEE LA RECETTE EST DISPONIBLE IMMEDIATEMENT
+                        else {
+                            inventaireCraft.addRecette(recette);
+                            break;
+                        }
+                    } catch (Exception e) {
+                        System.out.println("Interrupted");
+                        break;
+                    }
+                }
+            }
+        });
+        waitThread.start();
+    }
+
+    public boolean peutMettreRessources(Recette recette) {
+        for (Ingredient<Ressource, Integer> ing : recette.getListIngredients()) {
+            // Si le joueur possède au moins une ressource nécessaire au craft il peut mettre dans la machine
+            if (possedeRessource(ing.getRessource())) {return true;}
+        }
+        return false;
+    }
+
+    public void ajouterMachine(Machine machine) {
+        inventaireCraft.addMachine(machine);
+    }
+
+    public void ajouterRecette(Recette recette) {
+        inventaireCraft.addRecette(recette);
+    }
+
+    public void ajouterRessource(Ressource ressource) {
+        inventaireCraft.addRessource(ressource);
+    }
+
+    public void retirerRessource(Ressource ressource) {
+        inventaireCraft.removeRessource(ressource);
+    }
+
     //Getter 
     public Case getCaseActuelle() {return caseActuelle;}
     public int getPositionX() {return caseActuelle.getX();}
@@ -160,6 +271,7 @@ public class Joueur {
 
     //Setter 
     public void setCaseAct(Case nvCase) {this.caseActuelle = nvCase;}
+    public void setArgent(int argent) {this.argent = argent;}
 
     
 }
