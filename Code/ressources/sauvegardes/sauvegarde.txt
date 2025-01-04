@@ -1,6 +1,85 @@
-Argent:9500
+Argent:4500
 Ressources:
 apple
+apple
+apple
+apple
+cherry
+cherry
+cherry
+cherry
+cherry
+iron
+coal
+coal
+coal
+coal
+coal
+coal
+coal
+cherry
+cherry
+cherry
+cherry
+cherry
+cherry
+cherry
+cherry
+cherry
+cherry
+cherry
+cherry
+cherry
+cherry
+cherry
+diamond
+diamond
+diamond
+diamond
+diamond
+diamond
+diamond
+coal
+coal
+coal
+coal
+coal
+coal
+coal
+coal
+coal
+coal
+coal
+coal
+coal
+strawberry
+strawberry
+strawberry
+strawberry
+coal
+iron
+iron
+iron
+iron
+iron
+iron
+iron
+iron
+strawberry
+coal
+coal
+coal
+coal
+diamond
+cherry
+cherry
+cherry
+cherry
+cherry
+cherry
+cherry
+cherry
+cherry
 Machines:
 Recettes:
 Carte:
@@ -12,8 +91,25 @@ Case(2,0): Ressource:cherry;
 Case(3,0): 
 Case(4,0): 
 Case(5,0): 
-Case(6,0): 
-Case(7,0): 
+Case(6,0): Machine:usine : basique; Production:Recette:CharbonActif; RessourceMachine:coal
+RessourceMachine:coal
+RessourceMachine:coal
+RessourceMachine:coal
+RessourceMachine:coal
+RessourceMachine:coal
+RessourceMachine:coal
+RessourceMachine:coal
+RessourceMachine:iron
+RessourceMachine:iron
+RessourceMachine:iron
+RessourceMachine:iron
+RessourceMachine:coal
+RessourceMachine:iron
+RecetteMachine:CharbonActif
+RecetteMachine:CharbonActif
+RecetteMachine:CharbonActif
+
+Case(7,0): Machine:usine : xl; Production:Recette:JusDeFruit; 
 Case(8,0): 
 Case(9,0): Ressource:cherry; 
 Case(0,1): 
@@ -39,7 +135,7 @@ Case(9,2): Marché;
 Case(0,3): 
 Case(1,3): 
 Case(2,3): Ressource:cherry; 
-Case(3,3): 
+Case(3,3): Machine:recolteuse : rapide; Production:Ressource:2,3:cherry; 
 Case(4,3): 
 Case(5,3): 
 Case(6,3): 
@@ -55,7 +151,17 @@ Case(5,4):
 Case(6,4): Ressource:strawberry; 
 Case(7,4): 
 Case(8,4): 
-Case(9,4): 
+Case(9,4): Machine:usine : polyvalente; Production:Recette:JusDeFruit; RessourceMachine:cherry
+RessourceMachine:cherry
+RessourceMachine:cherry
+RessourceMachine:cherry
+RessourceMachine:cherry
+RessourceMachine:cherry
+RessourceMachine:cherry
+RessourceMachine:cherry
+RessourceMachine:cherry
+RessourceMachine:cherry
+
 Case(0,5): 
 Case(1,5): 
 Case(2,5): 
@@ -70,7 +176,7 @@ Case(0,6):
 Case(1,6): 
 Case(2,6): 
 Case(3,6): 
-Case(4,6): 
+Case(4,6): Machine:recolteuse : basique; Production:Ressource:5,6:coal; 
 Case(5,6): Ressource:coal; 
 Case(6,6): 
 Case(7,6): 
@@ -79,7 +185,7 @@ Case(9,6):
 Case(0,7): 
 Case(1,7): Ressource:strawberry; 
 Case(2,7): 
-Case(3,7): 
+Case(3,7): Machine:recolteuse : fragile; Production:Ressource:3,8:diamond; 
 Case(4,7): 
 Case(5,7): 
 Case(6,7): Ressource:coal; 
@@ -102,7 +208,7 @@ Case(2,9):
 Case(3,9): 
 Case(4,9): 
 Case(5,9): 
-Case(6,9): 
+Case(6,9): Machine:recolteuse : basique; Production:Ressource:7,9:iron; 
 Case(7,9): Ressource:iron; 
 Case(8,9): 
 Case(9,9): Sortie;

@@ -19,7 +19,6 @@ public class Usine extends Machine{
     @Override
     public void run() {
         while(runningMachine && !estCassee) {
-            System.out.println("Création de recette");
             try {
                 Thread.sleep(2000);
                 // Si la recette n'est pas instantanée, on endort le thread
@@ -47,7 +46,6 @@ public class Usine extends Machine{
                 break;
             }
         }
-        System.out.println("Thread arrêté");
     }
 
     public boolean aIngredients() {
