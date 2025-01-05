@@ -136,7 +136,7 @@ public class Joueur {
             // Prendre toutes les ressources dans la machine
             for(Ressource ressource : new ArrayList<>(mach.getInventaire().getRessources())){
                 this.inventaireCraft.addRessource(ressource);
-                mach.getInventaire().removeRessource(ressource);
+                mach.retirerRessource(ressource);
             }
             // Prendre toutes les potentielles recettes créées
             prendreRecettes(mach);
