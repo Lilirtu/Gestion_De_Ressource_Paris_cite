@@ -76,7 +76,7 @@ public class Usine extends Machine{
     public int recetteCount() {
         int count = 0;
         for (Recette recette : getInventaire().getRecette()) {
-            count += getInventaire().compteRecette(recette);
+            count++;
         }
         return count;
     }

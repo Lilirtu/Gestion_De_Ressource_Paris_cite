@@ -43,8 +43,9 @@ public class Machine implements Runnable{
                         Thread.sleep(tempsMis);
                         synchronized(casesRessource){
                             if(casesRessource.isRessourceReady()){
+                                Ressource ressource = casesRessource.getRessource();
                                 casesRessource.takeRessource();
-                                this.stockActuel++;
+                                ajouterRessource(ressource);
                                 casesRessource.runningRessource = true;
                                 casesRessource.startThread();
                                 this.machineCasse();
@@ -57,8 +58,9 @@ public class Machine implements Runnable{
                         Thread.sleep(tempsMis);
                         synchronized(casesRessource){
                             if(casesRessource.isRessourceReady()){
+                                Ressource ressource = casesRessource.getRessource();
                                 casesRessource.takeRessource();
-                                this.stockActuel++;
+                                ajouterRessource(ressource);
                                 casesRessource.runningRessource = true;
                                 casesRessource.startThread();
                                 this.continuer();
@@ -86,6 +88,7 @@ public class Machine implements Runnable{
 
     public void ajouterRecette(Recette recette) {
         inventaire.addRecette(recette);
+        ajoutAuStock();
     }
 
     public void ajouterRessource(Ressource ressource) {
@@ -106,8 +109,9 @@ public class Machine implements Runnable{
     public void recolte(Case cases){
         if(!this.stockMaxAttein()){
             if(cases.estOccupee){
+                Ressource ressource = cases.getRessource();
                 cases.takeRessource();
-                ajoutAuStock();
+                ajouterRessource(ressource);
                 cases.startThread();
 
             }
