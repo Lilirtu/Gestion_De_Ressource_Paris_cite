@@ -28,6 +28,7 @@ public class Joueur {
     public Joueur(Case caseDepart){
         this.argent = 10000; // En attendant la fonction vendre
         this.caseActuelle = caseDepart;
+        caseDepart.setCaseDepart();
         this.canMove = true;
         this.inventaireCraft = new InventaireCraft();
     }

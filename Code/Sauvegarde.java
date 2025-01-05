@@ -3,7 +3,6 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
-import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 
@@ -34,15 +33,16 @@ public class Sauvegarde extends JFrame {
                 // informations sur la carte
                 writer.write("Carte:\n");
                 writer.write("Dimension:" + carte.getLargeur() + ":" + carte.getHauteur() + "\n");
-                writer.write("Start:" + carte.getCaseDepart().getX() + ":" + carte.getCaseDepart().getY() + "\n");
                 for (int i = 0; i < carte.getHauteur(); i++) {
                     for (int j = 0; j < carte.getLargeur(); j++) {
                         Case caseActuelle = carte.getCase(j, i);
                         writer.write("Case(" + j + "," + i + "): ");
-    
                         // Vérifier le type de case et écrire les informations correspondantes
                         if (caseActuelle.estUneCaseRessource()) {
                             writer.write("Ressource:" + caseActuelle.getRessource().getNom() + "; ");
+                        }
+                        if (caseActuelle.getX() == carte.getCaseDepart().getX() && caseActuelle.getY() == carte.getCaseDepart().getY()) {
+                            writer.write("Start; ");
                         }
                         if (caseActuelle.estMarche()) {
                             writer.write("Marché; ");
@@ -61,11 +61,12 @@ public class Sauvegarde extends JFrame {
                             }
 
                             // Enregistrer l'inventaire de la machine
+                            System.out.println(machine.getInventaire().stock());
                             for (Ressource ressource : machine.getInventaire().getRessources()) {
-                                writer.write("RessourceMachine:" + ressource.getNom() + "\n");
+                                writer.write("RessourceMachine:" + ressource.getNom() + "; ");
                             }
                             for (Recette recette : machine.getInventaire().getRecette()) {
-                                writer.write("RecetteMachine:" + recette.toString() + "\n");
+                                writer.write("RecetteMachine:" + recette.toString() + "; ");
                             }
                         }
                         if (caseActuelle.estExit()) {
@@ -98,8 +99,7 @@ public class Sauvegarde extends JFrame {
                 String line;
                 int largeur = 0;
                 int hauteur = 0;
-                int startX = 0;
-                int startY = 0;
+                Case caseDepart = new Case(0, 0);
 
                 // Recherche des dimensions de la carte en premier
                 while ((line = reader.readLine()) != null) {
@@ -107,21 +107,31 @@ public class Sauvegarde extends JFrame {
                         String[] dimensions = line.substring("Dimension:".length()).split(":");
                         largeur = Integer.parseInt(dimensions[0].trim());
                         hauteur = Integer.parseInt(dimensions[1].trim());
-                        break;
-                    } else if (line.startsWith("Start:")) {
-                        String[] coords = line.substring("Start:".length()).split(":");
-                        startX = Integer.parseInt(coords[0].trim());
-                        startY = Integer.parseInt(coords[1].trim());
-                        break;
+                    } if (line.startsWith("Case(")) {
+                        // Extraction des coordonnées
+                        String[] coords = line.substring(line.indexOf('(') + 1, line.indexOf(')')).split(",");
+                        int x = Integer.parseInt(coords[0].trim());
+                        int y = Integer.parseInt(coords[1].trim());
+                        Case caseActuelle = new Case(x, y);
+
+                        // Extraction des informations de la case
+                        String infoCase = line.substring(line.indexOf(':') + 1).trim();
+                        String[] elements = infoCase.split(";");
+
+                        for (String element : elements) {
+                            element = element.trim();
+                            if (element.equals("Start")) {
+                                caseDepart = caseActuelle;
+                            }
+                        }
                     }
                 }
 
                 // Créer une nouvelle carte (vierge) avec les dimensions trouvées
                 if (largeur > 0 && hauteur > 0) {
                     this.carte = new Carte(largeur, hauteur, true);
-                    Case CaseDepart = new Case(startX, startY);
-                    this.carte.setCaseDepart(CaseDepart);
-                    this.carte.setJoueur(new Joueur(CaseDepart));
+                    this.carte.setCaseDepart(caseDepart);
+                    this.carte.setJoueur(new Joueur(caseDepart));
                 } else {
                     throw new ConfigurationInvalideException("Dimensions de la carte non trouvées ou invalides");
                 }
@@ -196,6 +206,9 @@ public class Sauvegarde extends JFrame {
                                     caseActuelle.setCaseRessource(ressource);
                                 }
                             }
+                            else if (element.equals("Start")) {
+                                carte.setCaseDepart(caseActuelle);
+                            }
                             else if (element.equals("Marché")) {
                                 carte.setMarche(caseActuelle);
                                 caseActuelle.setCaseMarche();
@@ -207,7 +220,9 @@ public class Sauvegarde extends JFrame {
                                     String configMachine = machineInfo[2].trim();
                                     
                                     // Placer la machine sur la carte
-                                    caseActuelle.setMachine(nomMachine, configMachine);                             
+                                    caseActuelle.setMachine(nomMachine, configMachine);
+                                    caseActuelle.getMachine().setRunning(true);
+                                    caseActuelle.getMachine().startThread();                           
                                 }
                             }
                             else if (element.startsWith("Production:")) {
@@ -219,16 +234,28 @@ public class Sauvegarde extends JFrame {
                                     Ressource ressourceMachine = creerRessource(productionInfo[3]);
                                     Case caseRessourceMachine = new Case(caseX, caseY);
                                     caseRessourceMachine.setRessource(ressourceMachine);
-                                    caseActuelle.getMachine().setCaseRessource(caseRessourceMachine);
+                                    Recolteuse recolteuse = (Recolteuse) caseActuelle.getMachine();
+                                    recolteuse.setCaseRessource(caseRessourceMachine);
+
+                                    System.out.println("Case(" + recolteuse.getCasesRessource().getX() + "," + recolteuse.getCasesRessource().getY() + ")");
+
+                                    // Commencer le thread des récolteuses
+                                    recolteuse.setRunning(true);
+                                    recolteuse.startThread();
+
                                 } else if (productionInfo[1].equals("Recette")) {
                                     String nomRecette = productionInfo[2];
                                     Usine usine = (Usine) caseActuelle.getMachine();
                                     usine.setRecette(creerRecette(nomRecette));
+                                    // Commencer le thread des usines
+                                    usine.setRunning(usine.aIngredients());
+                                    usine.startThread();
                                 }
                             }
                             else if (element.startsWith("RessourceMachine:")) {
                                 String nomRessourceMachine = element.split(":")[1].trim();
                                 Ressource ressourceMachine = creerRessource(nomRessourceMachine);
+                                System.out.println(nomRessourceMachine);
                                 if (ressourceMachine != null) {
                                     caseActuelle.getMachine().ajouterRessource(ressourceMachine);
                                 }

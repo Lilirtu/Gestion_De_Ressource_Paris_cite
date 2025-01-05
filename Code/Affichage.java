@@ -94,7 +94,7 @@ public class Affichage extends JFrame  implements Runnable{
                         cheminImageRessource = "ressources/images/joueur/farmer.png";
                     } else if (caseActuelle.estMarche()) {
                         cheminImageRessource = "ressources/images/batiments/marche.png";
-                    } else if (caseActuelle.estUneCaseRessource && caseActuelle.estOccupee()) {
+                    } else if (caseActuelle.estUneCaseRessource() && caseActuelle.estOccupee()) {
                         cheminImageRessource = "ressources/images/loot/" + caseActuelle.getRessource().getNom() + ".png";
                     } else if (caseActuelle.estMachine()) {
                         cheminImageRessource = "ressources/images/batiments/" + caseActuelle.getMachine().getNom() + ".png";
@@ -128,7 +128,7 @@ public class Affichage extends JFrame  implements Runnable{
                         cheminImageRessource = "ressources/images/joueur/farmer.png";
                     } else if (caseActuelle.estMarche()) {
                         cheminImageRessource = "ressources/images/batiments/marche.png";
-                    } else if (caseActuelle.estUneCaseRessource && caseActuelle.estOccupee()) {
+                    } else if (caseActuelle.estUneCaseRessource() && caseActuelle.estOccupee()) {
                         cheminImageRessource = "ressources/images/loot/" + caseActuelle.getRessource().getNom() + ".png";
                     } else if (caseActuelle.estMachine()) {
                         cheminImageRessource = "ressources/images/batiments/" + caseActuelle.getMachine().getNom() + ".png";
