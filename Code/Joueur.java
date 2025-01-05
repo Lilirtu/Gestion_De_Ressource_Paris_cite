@@ -134,7 +134,7 @@ public class Joueur {
         } else {
             Usine machine = (Usine) mach;
             // Prendre toutes les ressources dans la machine
-            for(Ressource ressource : mach.getInventaire().getRessources()){
+            for(Ressource ressource : new ArrayList<>(mach.getInventaire().getRessources())){
                 this.inventaireCraft.addRessource(ressource);
                 mach.getInventaire().removeRessource(ressource);
             }
