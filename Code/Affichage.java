@@ -225,9 +225,11 @@ public class Affichage extends JFrame  implements Runnable{
             afficherEcranMachine(caseSelectionnee.getMachine(), caseSelectionnee);
 
             // Dimensionnement et affichage
+            /*
             dialogueDetails.pack();
             dialogueDetails.setLocationRelativeTo(this);
             dialogueDetails.setVisible(true);
+            */
         }
         else if(caseSelectionnee.estExit()){
             afficherExit();

@@ -89,6 +89,7 @@ public class Machine implements Runnable{
 
     public void ajouterRecette(Recette recette) {
         inventaire.addRecette(recette);
+        ajoutAuStock();
     }
 
     public void ajouterRessource(Ressource ressource) {
