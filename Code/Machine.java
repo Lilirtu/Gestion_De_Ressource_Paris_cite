@@ -60,7 +60,6 @@ public class Machine implements Runnable{
                             if(casesRessource.isRessourceReady()){
                                 Ressource ressource = casesRessource.getRessource();
                                 casesRessource.takeRessource();
-                                System.out.println(casesRessource.estOccupee);
                                 ajouterRessource(ressource);
                                 casesRessource.runningRessource = true;
                                 casesRessource.startThread();

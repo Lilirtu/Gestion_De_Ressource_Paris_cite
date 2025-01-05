@@ -61,7 +61,6 @@ public class Sauvegarde extends JFrame {
                             }
 
                             // Enregistrer l'inventaire de la machine
-                            System.out.println(machine.getInventaire().stock());
                             for (Ressource ressource : machine.getInventaire().getRessources()) {
                                 writer.write("RessourceMachine:" + ressource.getNom() + "; ");
                             }
@@ -236,9 +235,6 @@ public class Sauvegarde extends JFrame {
                                     caseRessourceMachine.setRessource(ressourceMachine);
                                     Recolteuse recolteuse = (Recolteuse) caseActuelle.getMachine();
                                     recolteuse.setCaseRessource(caseRessourceMachine);
-
-                                    System.out.println("Case(" + recolteuse.getCasesRessource().getX() + "," + recolteuse.getCasesRessource().getY() + ")");
-
                                     // Commencer le thread des récolteuses
                                     recolteuse.setRunning(true);
                                     recolteuse.startThread();
@@ -255,7 +251,6 @@ public class Sauvegarde extends JFrame {
                             else if (element.startsWith("RessourceMachine:")) {
                                 String nomRessourceMachine = element.split(":")[1].trim();
                                 Ressource ressourceMachine = creerRessource(nomRessourceMachine);
-                                System.out.println(nomRessourceMachine);
                                 if (ressourceMachine != null) {
                                     caseActuelle.getMachine().ajouterRessource(ressourceMachine);
                                 }
